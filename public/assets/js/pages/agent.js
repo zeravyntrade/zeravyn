@@ -24,7 +24,7 @@ const ROUTER_ABI = [
   "error IncorrectValue()",
 ];
 const ERC20 = ["function balanceOf(address) view returns (uint256)", "function allowance(address,address) view returns (uint256)", "function approve(address,uint256) returns (bool)", "function transfer(address,uint256) returns (bool)"];
-const DEFAULT_RULES = { perBuy: 0.05, maxPositions: 3, dailyCap: 0.3, minScore: 70, confidence: "medium", maxAgeMin: 120, tp: 50, sl: 25, maxHoldH: 12, slippage: 5, aiCheck: true, exitOnDanger: true, onlyZeravyn: false };
+const DEFAULT_RULES = { brain: "claude", perBuy: 0.05, maxPositions: 3, dailyCap: 0.3, minScore: 70, confidence: "medium", maxAgeMin: 120, tp: 50, sl: 25, maxHoldH: 12, slippage: 5, aiCheck: true, exitOnDanger: true, onlyZeravyn: false };
 const MSG = (owner) => `ZERAVYN Hyperintelligence agent wallet\n\nSign this only on zeravyn.trade. This signature is the key to your agent wallet: anyone who has it controls the HYPE and tokens in that wallet.\n\nOwner: ${owner.toLowerCase()}\nVersion: 1`;
 const LS = { rec: (o) => `zeravyn.agent.${o.toLowerCase()}`, rules: (a) => `zeravyn.agent.rules.${a.toLowerCase()}`, state: (a) => `zeravyn.agent.state.${a.toLowerCase()}` };
 
@@ -281,9 +281,10 @@ async function tryEntry() {
     return addLog("skip", `$${esc(c.symbol)}: a fresh read gives ${r ? `${r.score} (${esc(r.label)})` : "nothing"}, which no longer meets your rules.`);
   }
   if (R.aiCheck) {
-    const ai = await apiT(`/api/intel/${lc}/ai`);
-    if (ai.verdict !== "buy") { st.cool[lc] = now + 30 * 60_000; return addLog("skip", `$${esc(c.symbol)} scored ${r.score}, but the AI says ${esc(ai.verdict)}${ai.why ? `: ${esc(ai.why)}` : "."}`); }
-    addLog("info", `$${esc(c.symbol)}: the AI's read says buy${ai.why ? `: ${esc(ai.why)}` : "."}`);
+    const ai = await apiT(`/api/intel/${lc}/ai?brain=${encodeURIComponent(R.brain || "claude")}`);
+    const who = ai.ai ? esc(ai.answeredBy || ai.brainLabel || "the AI") : "the score alone (the AI is resting)";
+    if (ai.verdict !== "buy") { st.cool[lc] = now + 30 * 60_000; return addLog("skip", `$${esc(c.symbol)} scored ${r.score}, but ${who} says ${esc(ai.verdict)}${ai.why ? `: ${esc(ai.why)}` : "."}`); }
+    addLog("info", `$${esc(c.symbol)}: ${who} says buy${ai.why ? `: ${esc(ai.why)}` : "."}`);
   }
   try { await buy(c, r, per); }
   catch (e) { st.cool[lc] = now + 10 * 60_000; addLog("error", `$${esc(c.symbol)}: ${esc(friendly(e))} It moves on to the next token.`); }
@@ -309,7 +310,8 @@ async function tick() {
 async function start() {
   if (!S.agent) return;
   S.running = true;
-  addLog("info", `Agent on: ${S.rules.perBuy} HYPE per buy, score ${S.rules.minScore}+, take profit ${S.rules.tp}%, stop loss ${S.rules.sl}%${S.rules.aiCheck ? ", AI check on" : ""}.`);
+  const brain = (BRAINS.find((b) => b.id === S.rules.brain) || BRAINS[0]).label;
+  addLog("info", `Agent on: ${S.rules.perBuy} HYPE per buy, score ${S.rules.minScore}+, take profit ${S.rules.tp}%, stop loss ${S.rules.sl}%${S.rules.aiCheck ? `, thinking with ${brain} before every buy` : ", Hyperintelligence rules only"}.`);
   try { S.wake = await navigator.wakeLock?.request("screen"); } catch {}
   clearInterval(S.timer);
   S.timer = setInterval(tick, TICK_MS);
@@ -432,7 +434,8 @@ function paintRules() {
     ${inp(FIELDS[4])}
     <div class="two">${inp(FIELDS[5])}${inp(FIELDS[6])}</div>
     <div class="two">${inp(FIELDS[7])}${inp(FIELDS[8])}</div>
-    <label class="check"><input type="checkbox" name="aiCheck"${R.aiCheck ? " checked" : ""}> Ask the AI before every buy</label>
+    <div class="field"><label for="r_brain">AI brain</label><div class="input"><select id="r_brain" name="brain">${BRAINS.map((x) => `<option value="${esc(x.id)}"${(R.brain || "claude") === x.id ? " selected" : ""}>${esc(x.label)} · ${esc(x.maker)}</option>`).join("")}</select></div><p class="hint">The model that writes the AI read before each buy. ZERAVYN pays for it. The score and the safety rules are the same for every brain.</p></div>
+    <label class="check"><input type="checkbox" name="aiCheck"${R.aiCheck ? " checked" : ""}> Ask the AI brain before every buy</label>
     <label class="check"><input type="checkbox" name="exitOnDanger"${R.exitOnDanger ? " checked" : ""}> Sell when a serious warning appears</label>
     <label class="check"><input type="checkbox" name="onlyZeravyn"${R.onlyZeravyn ? " checked" : ""}> Only tokens launched on ZERAVYN</label>
     <p class="hint hint--err" id="rulesErr" hidden></p>
@@ -449,6 +452,7 @@ $("#rules").addEventListener("submit", (e) => {
   }
   if (next.dailyCap < next.perBuy) errs.push("The daily limit must be at least one buy.");
   next.confidence = f.elements.confidence.value;
+  next.brain = BRAIN_IDS.includes(f.elements.brain?.value) ? f.elements.brain.value : "claude";
   for (const k of ["aiCheck", "exitOnDanger", "onlyZeravyn"]) next[k] = f.elements[k].checked;
   const err = $("#rulesErr");
   if (errs.length) { err.hidden = false; err.textContent = errs.join(" "); err.scrollIntoView({ block: "center", behavior: "smooth" }); toast("Rules not saved: check the field in red", true); return; }
@@ -518,11 +522,16 @@ const slugOf = (n) => String(n || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").
 const hex = (u8) => [...new Uint8Array(u8)].map((b) => b.toString(16).padStart(2, "0")).join("");
 const sha = async (data) => hex(await crypto.subtle.digest("SHA-256", typeof data === "string" ? new TextEncoder().encode(data) : data));
 const RULE_KEYS = ["perBuy", "maxPositions", "dailyCap", "minScore", "maxAgeMin", "tp", "sl", "maxHoldH", "slippage"];
+// the brains ZERAVYN pays for (lib/brains.mjs); the list comes from /api/brains
+let BRAINS = [{ id: "claude", label: "Claude Haiku 5.5", maker: "Anthropic" }, { id: "gpt", label: "GPT-6 Luna", maker: "OpenAI" }, { id: "deepseek", label: "DeepSeek V4.1 Flash", maker: "DeepSeek" }, { id: "gemini", label: "Gemini 3.8 Flash", maker: "Google" }, { id: "llama", label: "Llama 4 Maverick", maker: "Meta" }];
+let BRAIN_IDS = BRAINS.map((b) => b.id);
+api("/api/brains").then((r) => { if (r?.brains?.length) { BRAINS = r.brains; BRAIN_IDS = BRAINS.map((b) => b.id); paintRules(); } }).catch(() => {});
 function canonRules(r) {
   const out = {};
   for (const k of RULE_KEYS) out[k] = Number(r[k]);
   out.confidence = ["low", "medium", "high"].includes(r.confidence) ? r.confidence : "medium";
   for (const k of ["aiCheck", "exitOnDanger", "onlyZeravyn"]) out[k] = !!r[k];
+  out.brain = BRAIN_IDS.includes(r.brain) ? r.brain : "claude";
   return out;
 }
 const agentMsg = (o) => `ZERAVYN agent\nOwner: ${o.owner}\nAgent wallet: ${o.agent}\nName: ${o.name}\nTicker: ${o.ticker}\nPage: zeravyn.trade/a/${o.slug}\nPersona SHA-256: ${o.personaHash}\nRules SHA-256: ${o.rulesHash}\nPicture SHA-256: ${o.picHash}\nIssued: ${o.issued}`;

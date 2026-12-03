@@ -15,6 +15,7 @@ import { makeIntel } from "./lib/intel.mjs";
 import { makeProfiles } from "./lib/profiles.mjs";
 import { makeLaunchIntel } from "./lib/launchintel.mjs";
 import { makeAgents } from "./lib/agents.mjs";
+import { BRAINS } from "./lib/brains.mjs";
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const PUB = join(ROOT, "public");
@@ -607,7 +608,7 @@ async function handleApi(req, res, url) {
     if ((m = p.match(/^\/api\/intel\/(0x[0-9a-fA-F]{40})$/))) return ok(res, await cached("intel:" + m[1].toLowerCase(), 20_000, () => intel.read(m[1])));
     if ((m = p.match(/^\/api\/intel\/(0x[0-9a-fA-F]{40})\/ai$/))) {
       if (limited(req, "ai", 120, 10 * 60_000)) return bad(res, "Too many requests from this connection. Try again in a few minutes.", 429);
-      return ok(res, await intel.aiRead(m[1]));
+      return ok(res, await intel.aiRead(m[1], String(url.searchParams.get("brain") || "")));
     }
     if ((m = p.match(/^\/api\/intel\/(0x[0-9a-fA-F]{40})\/ask$/)) && req.method === "POST") {
       if (limited(req, "ask", 8, 10 * 60_000)) return bad(res, "That is 8 questions in 10 minutes. Give it a few minutes.", 429);
@@ -626,6 +627,7 @@ async function handleApi(req, res, url) {
     }
     if (p === "/api/launch/terms") return ok(res, await launchTerms());
     if (p === "/api/verify/sources") return ok(res, await verifiedSources());
+    if (p === "/api/brains") return ok(res, { brains: BRAINS.map(({ id, label, maker }) => ({ id, label, maker })) });
     // Launch Intelligence: the pre-flight read of a launch (ticker and name already in use, the market now, graduations, tiers)
     if (p === "/api/launch/intel") {
       if (limited(req, "lintel", 90, 10 * 60_000)) return bad(res, "Too many requests from this connection. Try again in a few minutes.", 429);

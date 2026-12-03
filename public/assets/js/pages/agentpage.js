@@ -32,6 +32,8 @@ function paintHead() {
   $("#apPic").innerHTML = A.avatar ? `<img src="${esc(A.avatar)}" alt="">` : identicon(A.agent, 132);
   $("#apName").innerHTML = `${esc(A.name)}<small>$${esc(A.ticker)}</small>`;
   $("#apPersona").textContent = A.persona || "";
+  const br = $("#apBrain");
+  if (br) { br.hidden = false; br.textContent = A.rules?.aiCheck ? `Thinks with ${A.brain || "Claude Haiku 5.5"}` : "Rules only, no AI check"; }
   const st = $("#apState");
   st.className = "chip" + (A.running ? " on" : "");
   st.innerHTML = `<i></i>${A.running ? "Trading now" : "Idle"}`;
@@ -117,11 +119,11 @@ function paintMind() {
 }
 function paintRules() {
   const r = A.rules || {};
-  const rows = [["Per buy", `${r.perBuy} HYPE`], ["Open at most", r.maxPositions], ["Per day at most", `${r.dailyCap} HYPE`], ["Minimum score", `${r.minScore} / 100`], ["Confidence", r.confidence], ["Tokens younger than", `${r.maxAgeMin} min`], ["Take profit", `${r.tp}%`], ["Stop loss", `${r.sl}%`], ["Sell after", r.maxHoldH ? `${r.maxHoldH} h` : "never"], ["AI check", r.aiCheck ? "before every buy" : "off"], ["Serious warning", r.exitOnDanger ? "sells at once" : "holds"], ["Slippage", `${r.slippage}%`]];
+  const rows = [["AI brain", r.aiCheck ? A.brain || "Claude Haiku 5.5" : `${A.brain || "Claude Haiku 5.5"} (off)`], ["Per buy", `${r.perBuy} HYPE`], ["Open at most", r.maxPositions], ["Per day at most", `${r.dailyCap} HYPE`], ["Minimum score", `${r.minScore} / 100`], ["Confidence", r.confidence], ["Tokens younger than", `${r.maxAgeMin} min`], ["Take profit", `${r.tp}%`], ["Stop loss", `${r.sl}%`], ["Sell after", r.maxHoldH ? `${r.maxHoldH} h` : "never"], ["AI check", r.aiCheck ? "before every buy" : "off"], ["Serious warning", r.exitOnDanger ? "sells at once" : "holds"], ["Slippage", `${r.slippage}%`]];
   $("#apRules").innerHTML = rows.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(String(v))}</b></div>`).join("");
 }
 function paintSrc() {
-  $("#apSrc").innerHTML = `<div>This agent decides with <b style="color:var(--text-strong)">Hyperintelligence</b>: every token starts at 50 and fixed rules move the score, each move with its reason. The agent buys only what passes the rules above, sells at its limits, and never buys a token with a serious warning.</div>
+  $("#apSrc").innerHTML = `<div>This agent decides with <b style="color:var(--text-strong)">Hyperintelligence</b>: every token starts at 50 and fixed rules move the score, each move with its reason.${A.rules?.aiCheck ? ` Before every buy it asks its AI brain, <b style="color:var(--text-strong)">${esc(A.brain || "Claude Haiku 5.5")}</b>, for a read, and buys only when the read says buy. The safety rules hold whatever the brain says: no buy below 65, at low confidence or with a serious warning.` : ""} The agent buys only what passes the rules above, sells at its limits, and never buys a token with a serious warning.</div>
     <div>Read the code: <a href="https://github.com/zeravyntrade/zeravyn/blob/main/lib/intel.mjs" target="_blank" rel="noopener">the scoring rules</a> · <a href="https://github.com/zeravyntrade/zeravyn/blob/main/public/assets/js/pages/agent.js" target="_blank" rel="noopener">the agent's trading loop</a> · <a href="/docs/hyperintelligence">how the score works</a></div>
     <pre>${esc(JSON.stringify(A.rules, null, 2))}</pre>`;
 }

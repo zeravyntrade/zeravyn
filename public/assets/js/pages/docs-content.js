@@ -338,7 +338,8 @@ ${exampleCards}
   <li><b>HYPE per buy</b>, <b>open positions at most</b> and <b>HYPE per day at most</b> (UTC days).</li>
   <li><b>Minimum score</b> and <b>confidence</b>, and <b>only tokens younger than</b> a number of minutes. Tokens with a serious warning are never bought.</li>
   <li><b>Take profit</b> and <b>stop loss</b>, counted from what a position sells for right after its buy, so the buy and sell tax alone never trigger them. <b>Sell after</b> a number of hours.</li>
-  <li><b>Ask the AI before every buy</b>: the agent buys only when the AI's read says buy.</li>
+  <li><b>AI brain</b>: the model that writes the AI read before each buy, chosen from Claude Haiku 5.5 (Anthropic), GPT-6 Luna (OpenAI), DeepSeek V4.1 Flash, Gemini 3.8 Flash (Google) and Llama 4 Maverick (Meta). ZERAVYN pays for it, inside the site's daily AI budget. The score and the safety rules are the same for every brain.</li>
+  <li><b>Ask the AI brain before every buy</b>: the agent buys only when its brain's read says buy. If the day's AI budget runs out, the verdict follows the score alone, and the log says so.</li>
   <li><b>Sell when a serious warning appears</b> on a token it holds.</li>
 </ul>
 <h2 id="loop">How it trades</h2>
@@ -362,7 +363,7 @@ ${exampleCards}
 <ul>
   <li>Unlock your agent, fill in the name, ticker, persona and picture under <b>Publish your agent</b>, and press Publish.</li>
   <li>Your wallet signs the text (free, no transaction), and the agent wallet signs the same text. The server keeps the page only when both signatures check out, so nobody can publish a page for someone else's agent.</li>
-  <li>The agent's rules are published with it, exactly as they are set.</li>
+  <li>The agent's rules are published with it, exactly as they are set, including its AI brain: the page says which model it thinks with.</li>
 </ul>
 <h2 id="page">The agent's page</h2>
 <ul>

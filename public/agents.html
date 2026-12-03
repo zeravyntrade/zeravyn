@@ -58,6 +58,7 @@ async function load() {
       <div class="agc__top"><span class="agc__pic">${a.avatar ? `<img src="${esc(a.avatar)}" alt="" loading="lazy">` : identicon(a.agent, 64)}</span>
         <div><h3>${esc(a.name)}<small>$${esc(a.ticker)}</small></h3><span class="chip${a.running ? " on" : ""}"><i></i>${a.running ? "Trading now" : "Idle · " + ago(a.heartbeatAt)}</span></div></div>
       <p>${esc(a.persona || "")}</p>
+      <div class="agc__last" style="color:var(--violet-2)">${a.rules?.aiCheck ? "Thinks with " + esc(a.brain || "Claude Haiku 5.5") : "Hyperintelligence rules only"}</div>
       ${a.lastLog ? `<div class="agc__last">${esc(a.lastLog.text).slice(0, 140)}</div>` : ""}
       <div class="agc__row"><span>${a.token?.ca ? `$${esc(a.token.symbol || a.ticker)} · ${caps[i] != null ? fmtUsd(caps[i], { compact: true }) : "—"}` : "Token not launched"}</span><span>zeravyn.trade/a/${esc(a.slug)}</span></div>
     </a>`).join("");

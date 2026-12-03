@@ -90,6 +90,7 @@ The AI read needs an OpenRouter key (`OPENROUTER_API_KEY`); without one, scores 
 | `lib/launchintel.mjs` | Launch Intelligence |
 | `lib/profiles.mjs` | Wallet profiles, changed only with a signature from that wallet |
 | `lib/agents.mjs` | Published agents: pages, signed logs, the agent's token link |
+| `lib/brains.mjs` | The AI brains an agent can think with (Claude, GPT, DeepSeek, Gemini, Llama through OpenRouter) |
 | `public/` | The site and the app: plain HTML, CSS and ES modules. `assets/js/core.js` holds the shell, the wallet connection (EIP-1193 / EIP-6963) and the halftone renderer |
 | `public/assets/js/pages/create.js` | The launch wizard: encodes `LaunchFactory.launch` and hands it to the user's wallet |
 | `public/assets/js/pages/agent.js` | Agent Trade: the agent wallet and its trading loop, in the browser |
