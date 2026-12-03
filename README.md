@@ -49,10 +49,14 @@ ZERAVYN re-reads Montra's addresses from the registry rather than trusting a tab
 | LaunchLens | `0xb4c202910C40C3A83F6C55683460790AaEc487d4` |
 | Hook | `0x6b1216A40B65c83e9c9e18a562C446697B8cf8EC` |
 
-| ZERAVYN (Elysium, 99901) | Address |
-| --- | --- |
-| ZeravynBurnerFactory (buyback and burn per launch) | `0xA8087060F6c6BD59179738ec4962F2f5C00F08BD` |
-| ZeravynLaunchBurner implementation | `0x21093cf45c99c9c370adA17B8e260450e8288ADb` |
+| ZERAVYN (Elysium, 99901) | Address | Source |
+| --- | --- | --- |
+| ZeravynBurnerFactory (buyback and burn per launch) | `0xA8087060F6c6BD59179738ec4962F2f5C00F08BD` | [verified](https://elysium.kinetiq.xyz/explorer/address/0xA8087060F6c6BD59179738ec4962F2f5C00F08BD) |
+| ZeravynLaunchBurner implementation | `0x21093cf45c99c9c370adA17B8e260450e8288ADb` | [verified](https://elysium.kinetiq.xyz/explorer/address/0x21093cf45c99c9c370adA17B8e260450e8288ADb) |
+| ZeravynBurner ($ZERAV buyback and burn) | `0x4e994A5Dcd932f9d80F2ee76186936DB43B25a05` | [verified](https://elysium.kinetiq.xyz/explorer/address/0x4e994A5Dcd932f9d80F2ee76186936DB43B25a05) |
+| ZeravynHolderShare ($ZERAV holder share) | `0xea16b42a7B9ef4a6b9389e1699B161dDF1886a90` | [verified](https://elysium.kinetiq.xyz/explorer/address/0xea16b42a7B9ef4a6b9389e1699B161dDF1886a90) |
+
+The contracts' source is in [`contracts/src`](contracts/src) (Solidity 0.8.26, optimizer 200 runs, `evm_version` cancun, see `contracts/foundry.toml`) and verified on Elysium's explorer.
 
 | HyperEVM (999) | Address |
 | --- | --- |

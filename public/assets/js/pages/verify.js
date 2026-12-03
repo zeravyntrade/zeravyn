@@ -82,3 +82,21 @@ await loadTests();
 await load();
 setInterval(() => { if (!document.hidden) load(); }, 20000);
 setInterval(() => { if (window.__verify) $("#live span").innerHTML = `<i></i>Live · read ${ago(window.__verify.at)}`; }, 1000);
+
+/* ------------------------------------------------------------------ verified source on Elysium's explorer */
+(async () => {
+  const box = document.getElementById("srcs");
+  if (!box) return;
+  try {
+    const r = await fetch("/api/verify/sources").then((x) => x.json());
+    const rows = r.contracts || [];
+    if (!rows.length) { box.innerHTML = `<div style="padding:18px;font-size:14px;color:var(--text-muted)">No contracts listed.</div>`; return; }
+    const e = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    box.innerHTML = rows.map((c) => `<div class="src">
+      <div><b>${e(c.label)}</b><small>${e(c.role)}</small></div>
+      <code><a href="${e(c.explorer)}" target="_blank" rel="noopener">${e(c.address)}</a>${c.compiler ? `<small>${e(c.compiler)} · optimizer 200 runs · <a class="ulink" href="https://github.com/zeravyntrade/zeravyn/blob/main/${e(c.file)}" target="_blank" rel="noopener">source on GitHub</a></small>` : ""}</code>
+      <span class="src__st${c.verified ? "" : " no"}"><i></i>${c.verified ? "Source verified" : c.verified === false ? "Not verified" : "Explorer busy"}</span>
+    </div>`).join("");
+    const w = document.getElementById("srcWhen"); if (w && r.at) w.textContent = "Elysium explorer · checked " + new Date(r.at).toISOString().slice(11, 16) + " UTC";
+  } catch { box.innerHTML = `<div style="padding:18px;font-size:14px;color:var(--text-muted)">The explorer did not answer. Each address above links to it directly.</div>`; }
+})();

@@ -624,6 +624,7 @@ async function handleApi(req, res, url) {
       return ok(res, { hype: Number(formatEther(wei)), wei: wei.toString() });
     }
     if (p === "/api/launch/terms") return ok(res, await launchTerms());
+    if (p === "/api/verify/sources") return ok(res, await verifiedSources());
     // Launch Intelligence: the pre-flight read of a launch (ticker and name already in use, the market now, graduations, tiers)
     if (p === "/api/launch/intel") {
       if (limited(req, "lintel", 90, 10 * 60_000)) return bad(res, "Too many requests from this connection. Try again in a few minutes.", 429);
@@ -789,6 +790,41 @@ async function route(req, res) {
 }
 const profiles = makeProfiles(DATA, join(ROOT, "config", "team.json"));
 const launchIntel = makeLaunchIntel({ montra, cached, stats: montraStats });
+
+/* ZERAVYN's own contracts on Elysium and whether Elysium's explorer shows their source as verified (read live, kept 6 h;
+   the explorer is often busy, so the last good answer stays until a new one comes) */
+const EXPLORER = "https://elysium.kinetiq.xyz/explorer";
+const OWN_CONTRACTS = [
+  { key: "burnerFactory", label: "ZeravynBurnerFactory", role: "Makes one buyback-and-burn contract per launch", file: "contracts/src/ZeravynLaunchBurner.sol" },
+  { key: "burnerImpl", label: "ZeravynLaunchBurner", role: "The buyback-and-burn contract each launch gets (implementation)", file: "contracts/src/ZeravynLaunchBurner.sol" },
+  { key: "zeravBurner", label: "ZeravynBurner", role: "$ZERAV: 5% of every trade bought back and burned, hourly", file: "contracts/src/ZeravynBurner.sol" },
+  { key: "zeravHolders", label: "ZeravynHolderShare", role: "$ZERAV: 15% of every trade paid to holders worth $25 or more", file: "contracts/src/ZeravynHolderShare.sol" },
+];
+let SOURCES = null;
+async function verifiedSources() {
+  if (SOURCES && Date.now() - SOURCES.at < 6 * 3600_000) return SOURCES;
+  let burnCfg = null, feeCfg = null;
+  try { burnCfg = JSON.parse(readFileSync(join(ROOT, "config", "burn.json"), "utf8")); } catch {}
+  try { feeCfg = JSON.parse(readFileSync(join(ROOT, "config", "fees.json"), "utf8")); } catch {}
+  const addr = { burnerFactory: burnCfg?.factory, burnerImpl: burnCfg?.implementation, zeravBurner: feeCfg?.burner, zeravHolders: feeCfg?.holderShare };
+  const prev = new Map((SOURCES?.contracts || []).map((c) => [c.key, c]));
+  const out = [];
+  for (const c of OWN_CONTRACTS) {
+    const a = addr[c.key];
+    if (!a) continue;
+    let row = { ...c, address: a, explorer: `${EXPLORER}/address/${a}`, verified: null, name: null, compiler: null };
+    try {
+      const r = await fetch(`${EXPLORER}/api?module=contract&action=getsourcecode&address=${a}`, { headers: { "user-agent": "Mozilla/5.0 zeravyn-verify" }, signal: AbortSignal.timeout(15000) }).then((x) => x.json());
+      const s = Array.isArray(r.result) ? r.result[0] : null;
+      if (r.status === "1" && s) row = { ...row, verified: !!s.SourceCode, name: s.ContractName || null, compiler: s.CompilerVersion || null };
+      else if (prev.get(c.key)?.verified != null) row = { ...prev.get(c.key) };
+    } catch { if (prev.get(c.key)) row = { ...prev.get(c.key) }; }
+    out.push(row);
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  SOURCES = { contracts: out, at: Date.now() };
+  return SOURCES;
+}
 // warm the market read at start and keep it fresh (every 9 minutes)
 setTimeout(() => launchIntel.market().catch(() => {}), 5_000);
 setInterval(() => launchIntel.market().catch(() => {}), 9 * 60_000).unref?.();
