@@ -280,7 +280,7 @@ function appChrome() {
     <div class="top__crumb"><small>ZERAVYN App</small><b id="topCrumb">${routeName()}</b></div>
     <div class="top__search" id="topSearch">${sIco.search}<input id="appSearch" type="search" autocomplete="off" spellcheck="false" placeholder="Search a token: name, ticker or contract" aria-label="Search a token"><kbd>/</kbd><div class="top__res" id="appRes" role="listbox" hidden></div></div>
     <button class="bar__ca" id="barCa" type="button" hidden title="Copy the $ZERAV contract"><span class="k">$ZERAV</span><code></code>${ico.copy.replace("<svg", '<svg width="13" height="13"')}</button>
-    <div class="top__px" title="HYPE on Hyperliquid"><small>HYPE</small><b id="topPx">—</b></div>
+    <button class="top__px" id="topBal" type="button" hidden title="Your HYPE on Elysium"><small>Balance</small><b id="topPx">—</b></button>
     <a class="btn btn--sm btn--ghost top__launch" href="/app/launch">${appIco.launch.replace("<svg", '<svg width="15" height="15"')}Launch</a>
     <button class="bar__wallet" id="walletBtn" type="button" aria-haspopup="true"><img src="${GLYPH}" alt=""><span class="lbl">Connect wallet</span></button>
     <div class="drop" id="acctDrop"></div>
@@ -331,17 +331,24 @@ function appSearch() {
   addEventListener("keydown", (e) => { if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && !document.activeElement?.isContentEditable) { e.preventDefault(); inp.focus(); } });
 }
 function appLive() {
-  let last = null;
-  const px = async () => {
+  let last = null, lastAddr = null;
+  const bal = async () => {
+    const box = $("#topBal"), el = $("#topPx");
+    if (!box || !el) return;
+    const a = wallet.address;
+    if (!a) { box.hidden = true; last = null; lastAddr = null; return; }
+    box.hidden = false;
+    if (a !== lastAddr) { el.textContent = "—"; last = null; lastAddr = a; }
     if (document.hidden) return;
-    try {
-      const { price } = await api("/api/hype");
-      const el = $("#topPx"); if (!el || !(price > 0)) return;
-      el.textContent = fmtUsd(price, { dp: 2 });
-      if (last != null && price !== last) { el.classList.remove("up", "down"); void el.offsetWidth; el.classList.add(price > last ? "up" : "down"); }
-      last = price;
-    } catch {}
+    const [b, price] = await Promise.all([wallet.balance(), api("/api/hype").then((r) => r.price).catch(() => null)]);
+    if (wallet.address !== a || b == null) return;
+    el.innerHTML = `${fmtNum(b, b >= 1000 ? 0 : b >= 100 ? 2 : 4)} HYPE${price > 0 ? ` <i>(${esc(fmtUsd(b * price, { dp: 2 }))})</i>` : ""}`;
+    if (last != null && b !== last) { el.classList.remove("up", "down"); void el.offsetWidth; el.classList.add(b > last ? "up" : "down"); }
+    last = b;
   };
+  $("#topBal").onclick = (e) => { e.stopPropagation(); $("#walletBtn").click(); };
+  wallet.on(() => bal());
+  addEventListener("focus", () => bal());
   const blk = async () => {
     if (document.hidden) return;
     try {
@@ -350,8 +357,8 @@ function appLive() {
       if (n > 0) { $("#railBlock").textContent = "#" + fmtNum(n); $(".zrail__net").classList.remove("is-down"); }
     } catch { $(".zrail__net")?.classList.add("is-down"); }
   };
-  px(); blk();
-  setInterval(px, 30_000); setInterval(blk, 6_000);
+  bal(); blk();
+  setInterval(bal, 15_000); setInterval(blk, 6_000);
 }
 function mountApp() {
   document.body.classList.add("is-app");
@@ -430,7 +437,7 @@ function toggleDrop() {
   $("#dropCopy")?.addEventListener("click", () => copy(a, "Address copied"));
   $("#dropProf")?.addEventListener("click", () => { d.classList.remove("is-open"); openProfileModal(); });
   $("#dropSwitch")?.addEventListener("click", () => wallet.switchChain().catch((e) => toast(e.message, true)));
-  if (a) wallet.balance().then((b) => { const el = $("#dropBal"); if (el) el.textContent = b == null ? "—" : fmtNum(b, 4) + " HYPE"; });
+  if (a) Promise.all([wallet.balance(), api("/api/hype").then((r) => r.price).catch(() => null)]).then(([b, price]) => { const el = $("#dropBal"); if (el) el.innerHTML = b == null ? "—" : `${fmtNum(b, 4)} HYPE${price > 0 ? ` <i class="usd">(${esc(fmtUsd(b * price, { dp: 2 }))})</i>` : ""}`; });
 }
 
 /* ------------------------------------------------------------------ profiles
@@ -620,7 +627,7 @@ function paintWallet() {
     const c = PROF.get(wallet.address.toLowerCase());
     const pr = c?.p;
     b.dataset.connected = "1";
-    b.innerHTML = `${wrong ? '<span class="dot warn"></span>' : avatarHtml(pr, wallet.address, 22)}<span class="lbl">${wrong ? "Wrong network" : esc(pr?.name || short(wallet.address))}</span>${wrong ? "" : offMark(pr, 13)}${ico.chevD.replace("<svg", '<svg width="13" height="13"')}`;
+    b.innerHTML = `${wrong ? '<span class="dot warn"></span>' : avatarHtml(pr, wallet.address, 22)}<span class="lbl">${wrong ? "Wrong network" : pr?.name ? `<span class="lbl__n">${esc(pr.name)}${offMark(pr, 13)}</span><small>${esc(short(wallet.address))}</small>` : esc(short(wallet.address))}</span>${wrong || pr?.name ? "" : offMark(pr, 13)}${ico.chevD.replace("<svg", '<svg width="13" height="13"')}`;
     if (!c) { const a = wallet.address; getProfile(a).then((x) => { if (x && wallet.address === a) { paintWallet(); askProfile(x); } }); }
   } else {
     delete b.dataset.connected;

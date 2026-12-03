@@ -359,6 +359,13 @@ main{display:block}
 .socials{display:flex;gap:6px;padding:12px 0;border-top:1px solid var(--hairline)}
 .socials a{width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--keyline);background:#000403;color:var(--text-body);font-family:var(--mono);font-size:10px;text-decoration:none}
 .socials a:hover{border-color:var(--mint);color:var(--mint)}
+.socials a svg{width:13px;height:13px}
+.card__ca{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px}
+.card__ca .socials{padding:0;border-top:0}
+.rows .tok .tsoc{display:inline-flex;gap:4px;margin-left:8px;vertical-align:-2px}
+.rows .tok .tsoc a{width:20px;height:20px;display:grid;place-items:center;border:1px solid var(--keyline);background:#000403;color:var(--text-body)}
+.rows .tok .tsoc a:hover{border-color:var(--mint);color:var(--mint)}
+.rows .tok .tsoc svg{width:11px;height:11px}
 .card__btns{display:flex;gap:10px;padding-top:14px;border-top:1px solid var(--hairline);flex-wrap:wrap}
 .empty{border:1px dashed var(--keyline);padding:44px 26px;text-align:center;background:#000403}
 .empty h3{font-family:var(--display);font-weight:700;font-stretch:112%;font-size:24px;letter-spacing:-.03em;margin:0 0 10px;color:var(--text-strong)}
@@ -870,3 +877,13 @@ body.is-app{--rail:252px;--top:64px;--pad:clamp(16px,2.2vw,34px);background:radi
 /* the site header has four reading links now: it fits down to tablets, the burger only on phones */
 @media (min-width:861px){.bar__nav{display:flex!important;position:static!important;flex-direction:row!important;background:none!important;border:0!important;padding:0!important;gap:4px!important;margin-inline-start:18px}.bar__nav a{font-size:12.5px!important;letter-spacing:.12em!important;padding:10px 12px!important}.bar__nav a[aria-current=page]:after{left:12px!important;right:12px!important}.bar__menu{display:none!important}}
 @media (max-width:860px){.bar__nav{display:none}.bar__menu{display:inline-block;height:38px}.bar.is-open .bar__nav{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:var(--bone-700);border-bottom:1px solid var(--keyline);padding:10px var(--gut) 18px}.bar__right{margin-inline-start:auto}}
+
+/* header: the wallet's HYPE balance, and the address under the profile name */
+button.top__px{background:none;border:1px solid transparent;padding:4px 8px;margin-right:-8px;cursor:pointer;color:inherit;text-align:right}
+button.top__px:hover{border-color:var(--keyline)}
+.bar__wallet .lbl{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+.bar__wallet .lbl small{margin-top:3px;font-size:10px;font-weight:500;letter-spacing:.04em;text-transform:none;color:var(--text-faint)}
+button.top__px small{text-transform:uppercase}
+.bar__wallet .lbl__n{display:inline-flex;align-items:center;gap:6px}
+.bar__wallet .lbl__n .offm{margin-left:0}
+.top__px b i,#dropBal i.usd{font-style:normal;color:var(--text-muted)}

@@ -34,7 +34,7 @@ async function stats() {
 async function load(append = false) {
   const seq = ++state.seq;
   const b = BOARDS[state.k];
-  const p = new URLSearchParams({ limit: "24", page: String(state.page) });
+  const p = new URLSearchParams({ limit: "24", page: String(state.page), socials: "1" });
   if (b.sort) p.set("sort", b.sort);
   if (b.stage) p.set("stage", b.stage);
   if (state.q.trim()) p.set("search", state.q.trim());

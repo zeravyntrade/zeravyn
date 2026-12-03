@@ -5,6 +5,21 @@ import { esc, safeUrl, fmtUsd, fmtPrice, fmtPct, fmtNum, fmtCompact, short, iden
 
 const GLYPH = "/assets/brand/mark.png?v=4";
 
+// a token's socials as icon links: from the Markets list (t.socials) or its metadata (token detail, launches)
+const SOC_ICO = {
+  twitter: ['X', '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg>'],
+  telegram: ['Telegram', '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.6 2.9 10.8c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.4-1.5zM8.3 13.6l9.6-6.1c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.4-1.6-4.9z"/></svg>'],
+  website: ['Website', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></svg>'],
+  discord: ['Discord', '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.6 5.3A16.6 16.6 0 0 0 15.5 4l-.5 1a15.4 15.4 0 0 0-6 0l-.5-1a16.6 16.6 0 0 0-4.1 1.3C1.8 9.2 1.1 13 1.4 16.7a16.7 16.7 0 0 0 5 2.5l1.1-1.7c-.6-.2-1.2-.5-1.7-.9l.4-.3a11.9 11.9 0 0 0 11.6 0l.4.3c-.5.4-1.1.7-1.7.9l1.1 1.7a16.7 16.7 0 0 0 5-2.5c.4-4.3-.6-8-3-11.4zM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>'],
+};
+export function socialLinks(t, meta = null) {
+  const s = t?.socials || meta || t?.metadata || {};
+  return Object.entries(SOC_ICO).map(([k, [label, svg]]) => {
+    const u = safeUrl(s[k]);
+    return u ? `<a href="${esc(u)}" target="_blank" rel="noopener nofollow" title="${esc(label)}" aria-label="${esc(label)}">${svg}</a>` : "";
+  }).join("");
+}
+
 export function ago(ms) {
   if (!ms) return "—";
   const s = Math.max(0, (Date.now() - ms) / 1000);
@@ -63,8 +78,7 @@ export function tokenCard(t, { detail = null, hero = "mcap", ours = false, burnP
     heroHtml = `<div class="card__hero"><small>Market cap</small><b>${fmtUsd(t.marketCapUsd, { dp: 0 })}</b></div>
       <div class="kv kv--2"><div><small>24h volume</small><b>${fmtUsd(t.volume24hUsd, { dp: 0 })}</b></div><div><small>Holders</small><b>${fmtNum(t.holders)}</b><div class="tiny">${fmtNum(t.swaps)} swaps so far</div></div></div>`;
   }
-  const socials = [["website", "W"], ["twitter", "X"], ["telegram", "T"], ["discord", "D"]]
-    .map(([k, l]) => { const u = safeUrl(meta[k]); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener nofollow" title="${k}">${l}</a>` : ""; }).join("");
+  const socials = socialLinks(t, detail ? meta : null);
   const metaLine = desc
     ? `<p class="card__desc">${esc(desc)}</p>`
     : `<p class="card__desc">Launched ${ago(t.launchedAt)} · ${fmtNum(t.traders1h || 0)} wallets traded in the last hour · last trade ${ago(t.lastTradeAt)}</p>`;
@@ -76,13 +90,12 @@ export function tokenCard(t, { detail = null, hero = "mcap", ours = false, burnP
         <div class="launched"><span class="on">Launched on <b>Montra</b></span><span>Paired with ${esc(quote)}</span>${ours ? '<span class="tag tag--live">via ZERAVYN</span>' : ""}${burnPct ? `<span class="tag tag--burn">Buyback &amp; burn ${esc(String(burnPct))}%</span>` : ""}</div>
       </div>
     </div>
-    <div class="card__ca">${esc(short(t.address))}</div>
+    <div class="card__ca"><span>${esc(short(t.address))}</span>${socials ? `<span class="socials">${socials}</span>` : ""}</div>
     ${metaLine}
     ${heroHtml}
     ${notGrad ? `<div class="prog"><i style="width:${prog.toFixed(1)}%"></i></div><div class="prog-l">Graduation progress ${prog.toFixed(1)}%</div>` : ""}
     <div class="kv"><div><small>Price</small><b>${fmtPrice(t.priceUsd)}${chg(t)}</b></div><div><small>1h volume</small><b>${fmtUsd(t.volume1hUsd, { compact: true })}</b></div><div><small>Trend</small><b>${t.trend == null ? "—" : fmtNum(t.trend, 1)}</b></div></div>
     <div class="kv"><div><small>Fee route</small><b>${routeLabel(t.recipientKind)}</b></div><div><small>Trading fee</small><b>${feePct(t.totalFeePips)}</b></div><div><small>Liquidity</small><b>${t.liquiditySealed ? "Sealed" : "Open"}</b></div></div>
-    ${socials ? `<div class="socials">${socials}</div>` : ""}
     <div class="card__btns">
       <a class="btn btn--sm btn--mint" href="${esc(tradeUrl(t.address))}">Trade</a>
       <a class="btn btn--sm" href="${esc(tokenUrl(t.address))}" target="_blank" rel="noopener">Montra</a>
@@ -95,7 +108,7 @@ export function tokenRows(list, { ours = false } = {}) {
   if (!list.length) return "";
   return `<div class="scrollx"><table class="rows"><thead><tr><th>Token</th><th>Stage</th><th>Price</th><th>24h</th><th>Market cap</th><th>24h volume</th><th>Holders</th><th>Fee</th><th>Launched</th><th></th></tr></thead><tbody>
   ${list.map((t) => `<tr>
-    <td><div class="tok">${safeUrl(t.imageUrl) ? `<img src="${esc(safeUrl(t.imageUrl))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="ph">${esc((t.symbol || "?").slice(0, 2))}</span>`}<div><b>${esc(t.name)}</b><div class="mono" style="font-size:11px;color:var(--text-muted)">$${esc(t.symbol)} · ${esc(short(t.address))}${ours ? " · via ZERAVYN" : ""}</div></div></div></td>
+    <td><div class="tok">${safeUrl(t.imageUrl) ? `<img src="${esc(safeUrl(t.imageUrl))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="ph">${esc((t.symbol || "?").slice(0, 2))}</span>`}<div><b>${esc(t.name)}</b>${socialLinks(t) ? `<span class="tsoc">${socialLinks(t)}</span>` : ""}<div class="mono" style="font-size:11px;color:var(--text-muted)">$${esc(t.symbol)} · ${esc(short(t.address))}${ours ? " · via ZERAVYN" : ""}</div></div></div></td>
     <td>${stageTag(t)}</td>
     <td class="num">${fmtPrice(t.priceUsd)}</td>
     <td class="num" style="color:${t.change24hPct == null ? "var(--text-muted)" : t.change24hPct < 0 ? "var(--down)" : "var(--up)"}">${t.change24hPct == null ? "—" : fmtPct(t.change24hPct)}</td>

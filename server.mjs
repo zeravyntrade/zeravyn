@@ -442,6 +442,43 @@ async function walletOnToken(token, who) {
 /* buyback & burn: one ZeravynLaunchBurner per token, named in the launch's split before it exists (config/burn.json) */
 const BURN = (() => { try { return JSON.parse(readFileSync(join(ROOT, "config", "burn.json"), "utf8")); } catch { return null; } })();
 const BURNERS = join(DATA, "burners.json");
+/* Markets: each token's socials (X, Telegram, website, Discord), read from its metadata. A list waits at most 2.5 s for
+   the tokens it has not read yet; the rest arrive in the background and show on the next load. Kept for an hour. */
+const SOC = new Map(), SOC_PENDING = new Map();
+function socOf(md) {
+  const s = {};
+  for (const k of ["twitter", "telegram", "website", "discord"]) {
+    let v = String(md?.[k] || "").trim();
+    if (!v) continue;
+    if (k === "twitter" && /^@?\w{1,15}$/.test(v)) v = "https://x.com/" + v.replace(/^@/, "");
+    else if (k === "telegram" && /^@?\w{4,32}$/.test(v)) v = "https://t.me/" + v.replace(/^@/, "");
+    else if (!/^https?:\/\//i.test(v) && /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v)) v = "https://" + v;
+    if (/^https?:\/\/[^\s"'<>]+$/i.test(v)) s[k] = v.slice(0, 256);
+  }
+  return s;
+}
+function socFetch(ca) {
+  if (SOC_PENDING.has(ca)) return SOC_PENDING.get(ca);
+  const p = cached("tok:" + ca, 15_000, () => montra("/api/tokens/" + ca))
+    .then((c) => { SOC.set(ca, { at: Date.now(), s: socOf(c?.metadata) }); })
+    .catch(() => { SOC.set(ca, { at: Date.now() - 50 * 60_000, s: SOC.get(ca)?.s || {} }); })
+    .finally(() => SOC_PENDING.delete(ca));
+  SOC_PENDING.set(ca, p);
+  return p;
+}
+async function withSocials(r) {
+  const toks = Array.isArray(r?.tokens) ? r.tokens : null;
+  if (!toks) return r;
+  const now = Date.now();
+  const stale = toks.map((t) => String(t.address || "").toLowerCase()).filter((ca) => { const e = SOC.get(ca); return !e || now - e.at > 3_600_000; });
+  if (stale.length) {
+    const run = (async () => { for (let i = 0; i < stale.length; i += 8) await Promise.all(stale.slice(i, i + 8).map(socFetch)); })();
+    await Promise.race([run, new Promise((done) => setTimeout(done, 2500))]);
+  }
+  if (SOC.size > 5000) for (const k of [...SOC.keys()].slice(0, 1000)) SOC.delete(k);
+  return { ...r, tokens: toks.map((t) => ({ ...t, socials: SOC.get(String(t.address || "").toLowerCase())?.s || null })) };
+}
+
 const LAUNCH_PARAMS_TYPE = "tuple(string name,string symbol,string metadataURI,tuple(string logo,string description,tuple(string telegram,string twitter,string discord,string website,string extra) socials) profile,uint256 configId,uint256 supply,bytes32 salt,address[] feeRecipients,uint16[] feeShares,uint256 firstBuyAmount,uint256 firstBuyMinOut,tuple(uint256 deadline,uint8 v,bytes32 r,bytes32 s) permit)";
 const launchIface = new Interface([`function launch(${LAUNCH_PARAMS_TYPE} p) payable returns (address token,bytes32 poolId)`]);
 const burnFacIface = new Interface(["function predict(address owner,bytes32 salt) view returns (address)", "function burnerOfToken(address) view returns (address)"]);
@@ -600,7 +637,8 @@ async function handleApi(req, res, url) {
       const page = Math.max(1, Number(url.searchParams.get("page")) || 1); if (page > 1) q.set("page", String(page));
       q.set("quote", ZERO);
       const key = "tokens:" + q.toString();
-      return ok(res, await cached(key, 20_000, () => montra("/api/tokens?" + q.toString())));
+      const list = await cached(key, 20_000, () => montra("/api/tokens?" + q.toString()));
+      return ok(res, url.searchParams.get("socials") === "1" ? await withSocials(list) : list);
     }
     let m;
     // Hyperintelligence: the feed, a token's read, the AI's read of it, and questions about it
