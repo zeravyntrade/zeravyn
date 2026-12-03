@@ -15,7 +15,7 @@ export const tradeUrl = (ca) => appPath(`/t/${ca}`);
 
 /* the app (/app/…): the same pages inside the app shell. Links to those pages stay in the app. */
 export const APP = /^\/app(\/|$)/.test(location.pathname);
-const APP_RE = /^\/(t\/0x[0-9a-fA-F]{40}(\/(buy|sell)\/[0-9.]{1,12})?|launch|discover|fund|portfolio|fees|agent|bundles|bundles\/new|verify|roadmap)$/;
+const APP_RE = /^\/(t\/0x[0-9a-fA-F]{40}(\/(buy|sell)\/[0-9.]{1,12})?|launch|discover|fund|portfolio|fees|agent|agents|a\/[a-z0-9-]{2,24}|bundles|bundles\/new|verify|roadmap)$/;
 export function appPath(href) {
   if (!APP || typeof href !== "string" || !href.startsWith("/") || href.startsWith("/app")) return href;
   const m = href.match(/^([^?#]*)(.*)$/);
@@ -173,7 +173,7 @@ function footerHtml() {
       <div class="foot__brand"><a href="/"><img src="${GLYPH}" alt="">ZERAVYN</a><span>Elysium · Hyperliquid</span></div>
       ${col("App", [["Dashboard", "/app"], ["Markets", "/app/discover"], ["Launch a Token", "/app/launch"], ["Hyperintelligence", "/app/agent#feed"], ["Agent Trade", "/app/agent#agent"], ["Portfolio", "/app/portfolio"]])}
       ${col("Bundles", [["Explore Bundles", "/app/bundles"], ["Create a Bundle", "/app/bundles/new"], ["Fund a Bundle", "/app/fund"], ["Learn More", "/docs/bundles"]])}
-      ${col("Agents", [["How Hyperintelligence reads", "/docs/hyperintelligence"], ["Agent Trade guide", "/docs/agent-trade"], ["Launch an Agent", null, 1], ["About the Engine", "/docs/engine"]])}
+      ${col("Agents", [["Every agent", "/app/agents"], ["Build your agent", "/app/agent#agent"], ["Launch your agent", "/docs/launch-your-agent"], ["How Hyperintelligence reads", "/docs/hyperintelligence"]])}
       ${col("Wallet", [["Your Positions", "/app/portfolio"], ["Claim Fees", "/app/portfolio#fees"], ["Your Launches", "/app/portfolio#launches"], ["Fund your wallet", "/app/fund"]])}
       ${col("Resources", [["Docs", "/docs"], ["$ZERAV fees", "/fees"], ["Roadmap", "/roadmap"], ["Verify", "/verify"], ["Contracts", "/docs/contracts"], ["Brand kit", null, 1], ["Risk disclosure", "/risk"]])}
       <div class="foot__social"><h4>Community</h4><ul><li><a href="${X_URL}" target="_blank" rel="noopener">${ico.x.replace("<svg", '<svg width="13" height="13"')}X · @zeravyntrade</a></li><li><a id="footTg" href="${TG_URL}" target="_blank" rel="noopener">${ico.tg.replace("<svg", '<svg width="13" height="13"')}<span>Telegram</span></a></li><li><a href="https://t.me/zeravAgent_bot" target="_blank" rel="noopener">${ico.tg.replace("<svg", '<svg width="13" height="13"')}Ask the ZERAVYN agent</a></li><li><a href="${GH_URL}" target="_blank" rel="noopener">${ico.gh.replace("<svg", '<svg width="13" height="13"')}GitHub · zeravyntrade</a></li></ul></div>
@@ -214,6 +214,7 @@ export const appIco = {
   deck: G('<path fill-rule="evenodd" d="M3 12c2.6-4.2 5.6-6 9-6s6.4 1.8 9 6c-2.6 4.2-5.6 6-9 6s-6.4-1.8-9-6zM12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7zM12 10.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3z"/><path d="M.8 5.2l5.6 3-1.2-3.9zM23.2 5.2l-5.6 3 1.2-3.9zM.8 18.8l5.6-3-1.2 3.9zM23.2 18.8l-5.6-3 1.2 3.9z"/>'),
   markets: G('<path d="M5.2 3.5h1.6V7H9v8.5H6.8V20H5.2v-4.5H3V7h2.2zM11.2 2h1.6v4H15v6h-2.2v5h-1.6v-5H9V6h2.2zM17.2 7h1.6v3.5H21V18h-2.2v3h-1.6v-3H15v-7.5h2.2z"/>'),
   intel: G('<path d="M4.9 18.4A9 9 0 1 1 19.1 18.4l-2.1-1.9a6.2 6.2 0 1 0-10 0z"/><path d="M11 13.2l5.6-6.1 1.3 1.2-5.8 6z"/><circle cx="12" cy="13.6" r="2.3"/>'),
+  agents: G('<circle cx="12" cy="6.2" r="3.1"/><circle cx="5.4" cy="17" r="3.1"/><circle cx="18.6" cy="17" r="3.1"/><path d="M10.6 8.9 6.9 14.3l-1.2-.8 3.7-5.4zM13.4 8.9l3.7 5.4 1.2-.8-3.7-5.4zM8.6 16.3h6.8v1.4H8.6z" opacity=".8"/>'),
   agent: G('<circle cx="12" cy="12" r="4.8"/><circle cx="20.2" cy="6.6" r="1.7"/><path fill-rule="evenodd" d="M1.6 15.4c-.9-2.3 3.1-6.1 8.9-8.4 5.8-2.3 11.3-2.3 12.2 0 .9 2.3-3.1 6.1-8.9 8.4-5.8 2.3-11.3 2.3-12.2 0zM3.3 14.8c.6 1.3 4.8 1.1 9.6-.8 4.8-1.9 8-4.6 7.4-5.9-.6-1.3-4.8-1.1-9.6.8-4.8 1.9-8 4.6-7.4 5.9z"/>'),
   launch: G('<path d="M3.5 20.5C4 12 9.5 4.6 20.5 3.5c-.6 3.6-2.9 6-6.4 7.2 1.3.1 2.4.3 3.3.7-1.9 2.7-4.6 4.1-8 4.3 1 .4 1.8.8 2.4 1.3C9.6 19 6.9 20.2 3.5 20.5z"/>'),
   bundles: G('<path d="M12 2.5l9.5 4.8L12 12.1 2.5 7.3z"/><path d="M4.5 10.6L12 14.4l7.5-3.8 2 1L12 16.4l-9.5-4.8z"/><path d="M4.5 15L12 18.8l7.5-3.8 2 1L12 20.8 2.5 16z"/>'),
@@ -236,7 +237,7 @@ const sIco = {
 };
 const RAIL = [
   ["01", "Deck", [["/app", "deck", "Dashboard"]]],
-  ["02", "Trade", [["/app/discover", "markets", "Markets"], ["/app/agent#feed", "intel", "Hyperintelligence"], ["/app/agent#agent", "agent", "Agent Trade"]]],
+  ["02", "Trade", [["/app/discover", "markets", "Markets"], ["/app/agent#feed", "intel", "Hyperintelligence"], ["/app/agent#agent", "agent", "Agent Trade"], ["/app/agents", "agents", "Agents"]]],
   ["03", "Launch", [["/app/launch", "launch", "Launch a token"], ["/app/bundles", "bundles", "Bundles"]]],
   ["04", "Wallet", [["/app/portfolio", "portfolio", "Portfolio"], ["/app/fund", "fund", "Fund"], ["/app/fees", "fees", "$ZERAV fees"]]],
   ["05", "Trust", [["/app/verify", "verify", "Verify"], ["/app/roadmap", "roadmap", "Roadmap"], ["/docs", "docs", "Docs"]]],
@@ -246,6 +247,8 @@ function routeName() {
   const r = routePath();
   if (r === "/") return "Dashboard";
   if (r.startsWith("/t/")) return "Trade";
+  if (r.startsWith("/a/")) return "Agent";
+  if (r === "/agents") return "Agents";
   if (r === "/agent") return location.hash === "#agent" ? "Agent Trade" : "Hyperintelligence";
   return { "/discover": "Markets", "/launch": "Launch a token", "/bundles": "Bundles", "/bundles/new": "New bundle", "/portfolio": "Portfolio", "/fund": "Fund", "/fees": "$ZERAV fees", "/verify": "Verify", "/roadmap": "Roadmap" }[r] || "ZERAVYN";
 }
@@ -254,6 +257,7 @@ function railOn(href) {
   const here = location.pathname.replace(/\/$/, "") || "/";
   if (p === "/app/agent") return here === p && (h === "agent") === (location.hash === "#agent");
   if (p === "/app/bundles") return here === p || here === "/app/bundles/new";
+  if (p === "/app/agents") return here === p || here.startsWith("/app/a/");
   return here === p;
 }
 function appChrome() {
@@ -459,7 +463,7 @@ const enc = new TextEncoder();
 const toHex = (u8) => [...u8].map((b) => b.toString(16).padStart(2, "0")).join("");
 const sha256 = async (u8) => toHex(new Uint8Array(await crypto.subtle.digest("SHA-256", u8)));
 const b64bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-async function squarePic(file) {
+export async function squarePic(file) {
   if (!/^image\//.test(file.type)) throw new Error("Pick an image file.");
   if (file.size > 15e6) throw new Error("That picture is over 15 MB.");
   let src;

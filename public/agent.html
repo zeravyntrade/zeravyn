@@ -83,6 +83,24 @@
 .rules .check{font-size:12.5px}
 .rules .hint{margin-top:5px}
 .how{padding:16px;display:grid;gap:10px}
+.pubc{border-color:#2b2659;background:linear-gradient(180deg,#0b0820,#000403 70%)}
+.pubc .tcard__h b{color:var(--violet-2)}
+.pub-me{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center}
+.pub-me .pic{width:72px;height:72px;border:1px solid #3d3470;overflow:hidden;background:#120d27}
+.pub-me .pic img,.pub-me .pic svg{width:100%;height:100%;object-fit:cover;display:block}
+.pub-me h4{margin:0;font-family:var(--display);font-weight:800;font-size:20px;color:var(--text-strong)}
+.pub-me h4 small{font-family:var(--mono);font-size:11px;color:var(--mint);margin-left:6px}
+.pub-me p{margin:4px 0 0;font-size:12.5px;line-height:1.5;color:var(--text-muted)}
+.pub-f{display:grid;gap:12px}
+.pub-f .two{display:grid;grid-template-columns:1fr 150px;gap:12px}
+.pub-f label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-faint);margin-bottom:6px}
+.pub-f input,.pub-f textarea{width:100%;background:#000403;border:1px solid var(--keyline);color:var(--text-strong);padding:10px 12px;font:inherit;font-size:14px}
+.pub-f textarea{min-height:64px;resize:vertical}
+.pub-pic{display:flex;align-items:center;gap:12px}
+.pub-pic .pic{width:56px;height:56px;border:1px solid #3d3470;overflow:hidden;background:#120d27;flex:none}
+.pub-pic .pic img,.pub-pic .pic svg{width:100%;height:100%;object-fit:cover;display:block}
+.pub-note{margin:0;font-size:12px;line-height:1.55;color:var(--text-muted)}
+.pub-err{margin:0;font-size:12.5px;color:#ff8f80}
 .how li{font-size:13px;line-height:1.55;color:var(--text-body);margin-bottom:6px}
 .how ul{margin:0;padding-left:18px}
 .how .warn{font-size:12.5px;color:#ffc46b;line-height:1.55;margin:0}
@@ -109,6 +127,7 @@
     <div class="ag-grid">
       <div class="ag-main">
         <div class="tcard"><div class="tcard__h"><span><b>Agent wallet</b></span><span id="agState">locked</span></div><div class="ab" id="agWallet"></div></div>
+        <div class="tcard pubc"><div class="tcard__h"><span><b>Publish your agent</b></span><span id="pubState">a public page and its own token</span></div><div class="ab" id="agPub"></div></div>
         <div class="tcard"><div class="tcard__h"><span><b>Positions</b></span><span id="posN"></span></div><div class="tscroll" id="agPos"></div></div>
         <div class="tcard"><div class="tcard__h"><span><b>Activity</b></span><span>every trade on-chain</span></div><div class="alog" id="agLog"></div></div>
       </div>

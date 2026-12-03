@@ -16,6 +16,7 @@ ZERAVYN runs on [Elysium](https://zeravyn.trade/docs/elysium), the Hyperliquid L
 | --- | --- | --- |
 | **Hyperintelligence** | Reads every HYPE-paired token on Elysium from live data (Montra's token card, holder list and latest trades) and scores it out of 100 with the reason behind every point, plus a short AI read: buy, watch or avoid | Live |
 | **Agent Trade** | An agent wallet made in the browser from a signature of the user's own wallet. It buys tokens that pass the user's score, confidence and age rules and sells at take profit, stop loss, a time limit or a serious warning | Live |
+| **Agents** | Publish an agent: a public page at `zeravyn.trade/a/<name>` with its wallet, trades, profit and loss, rules and a log of every decision signed by the agent wallet. Launch its token in one transaction: the page is the token's website and the creator fee is the agent's trading capital | Live |
 | **Launch Intelligence** | A pre-flight read beside the launch form: the ticker and name checked against every token on Elysium, what the settings add to the Hyperintelligence read, launch pace, graduations and which tax tiers graduate | Live |
 | **Launchpad** | One transaction to Montra's factory: token, locked pool, optional first buy, fee tier, anti-snipe window, creator-fee route or split, optional buyback and burn | Live |
 | **The app** (`/app`) | One deck: wallet, live markets (new, trending, graduation), the best reads, the launchpad, the agent, profiles | Live |
@@ -88,6 +89,7 @@ The AI read needs an OpenRouter key (`OPENROUTER_API_KEY`); without one, scores 
 | `lib/intel.mjs` | Hyperintelligence: facts, the fixed scoring rules, the AI read, the live feed |
 | `lib/launchintel.mjs` | Launch Intelligence |
 | `lib/profiles.mjs` | Wallet profiles, changed only with a signature from that wallet |
+| `lib/agents.mjs` | Published agents: pages, signed logs, the agent's token link |
 | `public/` | The site and the app: plain HTML, CSS and ES modules. `assets/js/core.js` holds the shell, the wallet connection (EIP-1193 / EIP-6963) and the halftone renderer |
 | `public/assets/js/pages/create.js` | The launch wizard: encodes `LaunchFactory.launch` and hands it to the user's wallet |
 | `public/assets/js/pages/agent.js` | Agent Trade: the agent wallet and its trading loop, in the browser |

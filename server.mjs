@@ -14,6 +14,7 @@ import { JsonRpcProvider, Interface, getAddress, isAddress, formatEther, Network
 import { makeIntel } from "./lib/intel.mjs";
 import { makeProfiles } from "./lib/profiles.mjs";
 import { makeLaunchIntel } from "./lib/launchintel.mjs";
+import { makeAgents } from "./lib/agents.mjs";
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const PUB = join(ROOT, "public");
@@ -663,6 +664,33 @@ async function handleApi(req, res, url) {
       res.writeHead(200, { "content-type": a.type, "cache-control": "public, max-age=604800, immutable", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'" });
       return res.end(a.buf);
     }
+    // published agents
+    if (p === "/api/agents" && req.method === "GET") return ok(res, { agents: await agents.list() });
+    if ((m = p.match(/^\/api\/agents\/by-owner\/(0x[0-9a-fA-F]{40})$/))) return ok(res, { agent: await agents.byOwner(m[1]) });
+    if ((m = p.match(/^\/api\/agents\/([a-z0-9-]{2,24})\/avatar$/))) {
+      const a = await agents.avatar(m[1]);
+      if (!a) return bad(res, "No picture.", 404);
+      res.writeHead(200, { "content-type": a.type, "cache-control": "public, max-age=604800, immutable", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'" });
+      return res.end(a.buf);
+    }
+    if ((m = p.match(/^\/api\/agents\/([a-z0-9-]{2,24})$/)) && req.method === "GET") {
+      try { return ok(res, await agents.get(m[1])); } catch (e) { if (e.user) return bad(res, e.message, e.status || 400); throw e; }
+    }
+    if (p === "/api/agents" && req.method === "POST") {
+      if (limited(req, "agsave", 8, 10 * 60_000)) return bad(res, "Too many publishes from this connection. Try again in a few minutes.", 429);
+      const j = JSON.parse((await body(req, 600 * 1024)).toString("utf8") || "{}");
+      try { return ok(res, await agents.save(j)); } catch (e) { if (e.user) return bad(res, e.message, e.status || 400); throw e; }
+    }
+    if ((m = p.match(/^\/api\/agents\/([a-z0-9-]{2,24})\/log$/)) && req.method === "POST") {
+      if (limited(req, "aglog", 240, 10 * 60_000)) return bad(res, "Too many log posts from this connection.", 429);
+      const j = JSON.parse((await body(req, 64 * 1024)).toString("utf8") || "{}");
+      try { return ok(res, await agents.log(m[1], j)); } catch (e) { if (e.user) return bad(res, e.message, e.status || 400); throw e; }
+    }
+    if ((m = p.match(/^\/api\/agents\/([a-z0-9-]{2,24})\/token$/)) && req.method === "POST") {
+      if (limited(req, "agtok", 20, 10 * 60_000)) return bad(res, "Too many requests from this connection.", 429);
+      const j = JSON.parse((await body(req, 4 * 1024)).toString("utf8") || "{}");
+      try { return ok(res, await agents.setToken(m[1], String(j.ca || ""))); } catch (e) { if (e.user) return bad(res, e.message, e.status || 400); throw e; }
+    }
     if (p === "/api/profile" && req.method === "POST") {
       if (limited(req, "prof", 8, 10 * 60_000)) return bad(res, "Too many profile saves from this connection. Try again in a few minutes.", 429);
       const j = JSON.parse((await body(req, 600 * 1024)).toString("utf8") || "{}");
@@ -752,6 +780,7 @@ async function serveFile(res, file, status = 200, req = null) {
 }
 
 const TOKEN_PATH = /^\/t\/0x[0-9a-fA-F]{40}(\/(buy|sell)\/[0-9.]{1,12})?$/;
+const AGENT_PATH = /^\/a\/[a-z0-9-]{2,24}$/;
 const APP_PAGES = new Set(["/launch", "/discover", "/fund", "/portfolio", "/fees", "/agent", "/bundles", "/bundles/new", "/verify", "/roadmap"]);
 const TO_APP = new Set(["/launch", "/discover", "/fund", "/portfolio", "/agent", "/bundles", "/bundles/new"]);
 // same page, marked as the app before the first paint so the layout does not jump when the shell mounts
@@ -773,12 +802,12 @@ async function route(req, res) {
   try { path = decodeURIComponent(url.pathname).replace(/\/+$/, "") || "/"; } catch { return send(res, 400, "Bad request", "text/plain"); }
   if (path.includes("\0")) return send(res, 400, "Bad request", "text/plain");
   // the trading, launch and wallet pages live in the app now: old links (the bot's, shared ones) land there
-  if (TO_APP.has(path) || TOKEN_PATH.test(path)) { res.writeHead(302, { location: "/app" + path + url.search, "cache-control": "no-cache" }); return res.end(); }
+  if (TO_APP.has(path) || TOKEN_PATH.test(path) || AGENT_PATH.test(path) || path === "/agents") { res.writeHead(302, { location: "/app" + path + url.search, "cache-control": "no-cache" }); return res.end(); }
   if (PAGES[path] && (await serveFile(res, join(PUB, PAGES[path])))) return;
   // the app: the dashboard plus the trading, launch and wallet pages inside the app shell
   if (path === "/app" || path.startsWith("/app/")) {
     const sub = path.slice(4) || "/";
-    const file = sub === "/" ? "app.html" : APP_PAGES.has(sub) ? PAGES[sub] : TOKEN_PATH.test(sub) ? "token.html" : null;
+    const file = sub === "/" ? "app.html" : APP_PAGES.has(sub) ? PAGES[sub] : TOKEN_PATH.test(sub) ? "token.html" : AGENT_PATH.test(sub) ? "agentpage.html" : sub === "/agents" ? "agents.html" : null;
     if (file && (await serveAppFile(res, join(PUB, file)))) return;
   }
   if (path.startsWith("/docs/") && (await serveFile(res, join(PUB, "docs.html")))) return;
@@ -790,6 +819,8 @@ async function route(req, res) {
 }
 const profiles = makeProfiles(DATA, join(ROOT, "config", "team.json"));
 const launchIntel = makeLaunchIntel({ montra, cached, stats: montraStats });
+// published agents: a page per agent at /a/<slug> (lib/agents.mjs)
+const agents = makeAgents(DATA, { teamFile: join(ROOT, "config", "team.json"), montra });
 
 /* ZERAVYN's own contracts on Elysium and whether Elysium's explorer shows their source as verified (read live, kept 6 h;
    the explorer is often busy, so the last good answer stays until a new one comes) */

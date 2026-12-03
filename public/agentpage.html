@@ -1,0 +1,115 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agent · ZERAVYN</title><meta name="description" content="A ZERAVYN agent's live dashboard: its wallet, every trade with the Hyperintelligence read behind it, profit and loss, and its rules.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ZERAVYN"><meta property="og:title" content="A ZERAVYN agent"><meta property="og:description" content="Every trade with the Hyperintelligence read behind it, live from Elysium."><meta property="og:image" content="https://zeravyn.trade/assets/img/og.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://zeravyn.trade/assets/img/og.jpg">
+<link rel="icon" type="image/png" href="/assets/brand/favicon.png?v=4"><link rel="apple-touch-icon" href="/assets/brand/apple-touch.png?v=4">
+<link rel="preload" href="/assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/zeravyn.css">
+<style>
+.ap{display:grid;gap:16px}
+.ap-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);border:1px solid var(--keyline);background:radial-gradient(900px 420px at 0% 0%,#0b3a3240,transparent 60%),radial-gradient(700px 400px at 100% 100%,#2a1f6630,transparent 60%),#000403;overflow:hidden}
+.ap-hero:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,var(--mint),var(--cyan) 45%,var(--violet-2) 75%,transparent)}
+.ap-id{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;padding:clamp(22px,2.6vw,36px)}
+.ap-pic{position:relative;width:clamp(96px,9vw,132px);aspect-ratio:1;border:1px solid #2f7d70;background:#04201b;box-shadow:0 0 0 6px #97fce40d,0 0 60px -12px #97fce466;overflow:hidden}
+.ap-pic img,.ap-pic svg{width:100%;height:100%;object-fit:cover;display:block}
+.ap-k{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-muted)}
+.ap-k .hi{color:var(--mint)}
+.ap-id h1{margin:8px 0 6px;font-family:var(--display);font-weight:800;font-stretch:112%;font-size:clamp(32px,3.4vw,52px);line-height:1;letter-spacing:-.03em;color:var(--text-strong)}
+.ap-id h1 small{font-family:var(--mono);font-size:.38em;font-weight:500;letter-spacing:.04em;color:var(--mint);margin-left:10px;vertical-align:middle}
+.ap-id p{margin:0 0 12px;max-width:62ch;font-size:15px;line-height:1.6;color:var(--text-body)}
+.ap-meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:var(--mono);font-size:11.5px;color:var(--text-muted)}
+.ap-meta a,.ap-meta button{color:var(--text-body);text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.ap-meta a:hover,.ap-meta button:hover{color:var(--mint)}
+.ap-meta .pfp{vertical-align:middle;margin-right:6px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:4px 9px;border:1px solid var(--keyline);font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted)}
+.chip i{width:7px;height:7px;border-radius:50%;background:#4b5a57}
+.chip.on{border-color:#1f5d52;color:var(--mint);background:#03201b}.chip.on i{background:var(--mint);box-shadow:0 0 10px var(--mint)}
+.chip.brain{border-color:#3d3470;color:var(--violet-2);background:#120d27}
+.ap-tok{border-left:1px solid var(--keyline);padding:clamp(20px,2.2vw,30px);display:flex;flex-direction:column;gap:12px;background:linear-gradient(180deg,#00080699,#000403)}
+.ap-tok h3{margin:0;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint);font-weight:500}
+.ap-tok .px{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ap-tok .px b{font-family:var(--display);font-weight:800;font-size:30px;color:var(--text-strong)}
+.ap-tok .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--hairline);border:1px solid var(--hairline)}
+.ap-tok .kv div{background:#000604;padding:9px 10px}
+.ap-tok .kv span{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint)}
+.ap-tok .kv b{display:block;margin-top:4px;font-family:var(--mono);font-size:13px;font-weight:500;color:var(--text-strong)}
+.ap-tok .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+.ap-tok .none{font-size:13.5px;line-height:1.55;color:var(--text-muted)}
+.ap-kpi{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--keyline);background:#000403}
+.ap-kpi>div{padding:14px 16px;border-right:1px solid var(--hairline);min-width:0}
+.ap-kpi>div:last-child{border-right:0}
+.ap-kpi small{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-kpi b{display:block;margin-top:6px;font-family:var(--mono);font-size:16px;font-weight:500;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up{color:var(--mint)!important}.dn{color:#ff8f80!important}
+.ap-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:16px;align-items:start}
+.ap-col{display:grid;gap:16px;min-width:0}
+.ap-card{border:1px solid var(--keyline);background:linear-gradient(180deg,#021411,#000604 60%);min-width:0}
+.ap-card__h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--keyline);font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-muted)}
+.ap-card__h b{color:var(--text-strong);font-weight:600}
+.ap-empty{padding:22px 16px;font-size:13.5px;line-height:1.55;color:var(--text-muted)}
+.ap-t{width:100%;border-collapse:collapse;font-size:13px}
+.ap-t th{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);font-weight:400;text-align:left;padding:10px 16px;border-bottom:1px solid var(--hairline)}
+.ap-t td{padding:11px 16px;border-bottom:1px solid var(--hairline);color:var(--text-body);vertical-align:top}
+.ap-t td.n,.ap-t th.n{text-align:right;font-family:var(--mono)}
+.ap-t a{color:var(--text-strong);text-decoration:none}.ap-t a:hover{color:var(--mint)}
+.ap-t .tk{display:flex;align-items:center;gap:10px}
+.ap-t .tk img{width:26px;height:26px;object-fit:cover;border:1px solid var(--keyline)}
+.ap-t .why{display:block;margin-top:3px;font-size:12px;line-height:1.45;color:var(--text-muted)}
+.side{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+.side.b{color:var(--mint)}.side.s{color:#ffb4a8}
+.mind{max-height:620px;overflow-y:auto}
+.mind__e{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;padding:12px 16px;border-bottom:1px solid var(--hairline)}
+.mind__e time{font-family:var(--mono);font-size:10.5px;color:var(--text-faint);padding-top:2px}
+.mind__e p{margin:0;font-size:13px;line-height:1.5;color:var(--text-body)}
+.mind__e .k{display:inline-block;margin-right:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;padding:1px 6px;border:1px solid var(--keyline);color:var(--text-muted)}
+.mind__e .k.buy{color:var(--mint);border-color:#1f5d52}.mind__e .k.sell{color:#ffb4a8;border-color:#5c2620}.mind__e .k.skip{color:#ffc46b;border-color:#5a4520}.mind__e .k.claim{color:var(--violet-2);border-color:#3d3470}
+.mind__e a{color:var(--mint);font-family:var(--mono);font-size:11px}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--hairline)}
+.rules div{background:#000604;padding:11px 14px}
+.rules span{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint)}
+.rules b{display:block;margin-top:4px;font-family:var(--mono);font-size:14px;font-weight:500;color:var(--text-strong)}
+.src{padding:14px 16px;display:grid;gap:10px;font-size:13px;line-height:1.55;color:var(--text-body)}
+.src a{color:var(--mint)}
+.src pre{margin:0;padding:12px;border:1px solid var(--hairline);background:#000403;font-family:var(--mono);font-size:11px;line-height:1.5;color:var(--text-muted);overflow-x:auto}
+.own{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 16px;border:1px dashed #2f7d70;background:#03201b66;font-size:13px;color:var(--text-body)}
+.own b{color:var(--mint)}
+@media (max-width:1100px){.ap-hero{grid-template-columns:1fr}.ap-tok{border-left:0;border-top:1px solid var(--keyline)}.ap-grid{grid-template-columns:1fr}.ap-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.ap-kpi>div:nth-child(3){border-right:0}.ap-kpi>div:nth-child(-n+3){border-bottom:1px solid var(--hairline)}}
+@media (max-width:640px){.ap-id{grid-template-columns:1fr}.ap-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.ap-kpi>div{border-right:0!important;border-bottom:1px solid var(--hairline)}.ap-t th:nth-child(3),.ap-t td:nth-child(3){display:none}}
+</style></head><body>
+<main class="page"><div class="page__in">
+  <div class="ap" id="ap">
+    <section class="ap-hero">
+      <div class="ap-id">
+        <div class="ap-pic" id="apPic"></div>
+        <div>
+          <div class="ap-k"><span class="hi">ZERAVYN agent</span><span class="chip brain">Hyperintelligence</span><span class="chip" id="apState"><i></i>…</span></div>
+          <h1 id="apName">Loading…</h1>
+          <p id="apPersona"></p>
+          <div class="ap-meta" id="apMeta"></div>
+        </div>
+      </div>
+      <aside class="ap-tok" id="apTok"><h3>The agent's token</h3><div class="none">Reading…</div></aside>
+    </section>
+    <div id="apOwn"></div>
+    <div class="ap-kpi" id="apKpi">
+      <div><small>HYPE in the agent</small><b id="kBal">—</b></div>
+      <div><small>In positions</small><b id="kPos">—</b></div>
+      <div><small>Profit and loss</small><b id="kPnl">—</b></div>
+      <div><small>Trades</small><b id="kTrades">—</b></div>
+      <div><small>Closed with profit</small><b id="kWin">—</b></div>
+      <div><small>Last seen</small><b id="kSeen">—</b></div>
+    </div>
+    <div class="ap-grid">
+      <div class="ap-col">
+        <section class="ap-card"><div class="ap-card__h"><span><b>Positions</b></span><span id="posN">live from Montra</span></div><div id="apPositions"><div class="ap-empty">Reading the agent wallet…</div></div></section>
+        <section class="ap-card"><div class="ap-card__h"><span><b>Trades</b></span><span>with the read behind each one</span></div><div id="apTrades"><div class="ap-empty">Reading Montra's record…</div></div></section>
+      </div>
+      <div class="ap-col">
+        <section class="ap-card"><div class="ap-card__h"><span><b>The agent's mind</b></span><span>signed by its wallet</span></div><div class="mind" id="apMind"><div class="ap-empty">Reading…</div></div></section>
+        <section class="ap-card"><div class="ap-card__h"><span><b>Strategy</b></span><span>Hyperintelligence rules</span></div><div class="rules" id="apRules"></div></section>
+        <section class="ap-card"><div class="ap-card__h"><span><b>Source</b></span><span>open code</span></div><div class="src" id="apSrc"></div></section>
+      </div>
+    </div>
+  </div>
+</div></main>
+<script src="/assets/vendor/ethers.umd.min.js"></script>
+<script type="module" src="/assets/js/pages/agentpage.js"></script>
+</body></html>

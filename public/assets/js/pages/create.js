@@ -34,12 +34,13 @@ const blank = {
   tax: 10000, snipe: 0, firstBuy: "", feeRoute: "dev", feeTo: "", slippage: 3,
   split: [{ who: "me", to: "", pct: "50" }, { who: "address", to: "", pct: "50" }],
   burn: 0, siteLink: true,
+  agentSlug: "",       // set when the launch comes from a published agent (its page links the token afterwards)
   // bundle
   target: "50", windowH: 72, access: "open", allowlist: "", teamShare: 0,
 };
 let S = { ...blank, ...(JSON.parse(localStorage.getItem(KEY) || "null") || {}), ack: false };
 const handoff = JSON.parse(localStorage.getItem("zeravyn.handoff") || "null");
-if (MODE === "launch" && handoff) { S = { ...S, ...handoff }; localStorage.removeItem("zeravyn.handoff"); }
+if (MODE === "launch" && handoff) { S = { ...S, ...handoff }; localStorage.removeItem("zeravyn.handoff"); queueMicrotask(() => save()); }
 let step = 0;
 let TERMS = null, HYPE = null, deployed = null, busy = false;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* image too large for storage: keep in memory */ const { image, ...rest } = S; localStorage.setItem(KEY, JSON.stringify(rest)); } };
@@ -707,6 +708,12 @@ async function deploy() {
     logLine(`Launched: ${deployed.token}`, "ok");
     try { await api("/api/launches", { method: "POST", body: JSON.stringify({ tx: tx.hash }) }); }
     catch (e) { deployed.recordError = e.message; }
+    // an agent's token: link it to the agent's page (the server checks on Montra that this wallet created it)
+    if (S.agentSlug && /^0x[0-9a-fA-F]{40}$/.test(deployed.token)) {
+      logLine(`Linking $${S.symbol.toUpperCase()} to its agent's page, zeravyn.trade/a/${S.agentSlug}…`);
+      try { await api(`/api/agents/${S.agentSlug}/token`, { method: "POST", body: JSON.stringify({ ca: deployed.token }) }); logLine("Linked: the agent's page shows its token now.", "ok"); }
+      catch (e) { logLine(`The agent page will pick the token up later: ${e.message}`, "err"); }
+    }
     // the token page shows this art until Montra has indexed its own copy
     try { if (ev && S.image) sessionStorage.setItem("zeravyn.img." + String(ev.args.token).toLowerCase(), S.image); } catch {}
     localStorage.removeItem(KEY);

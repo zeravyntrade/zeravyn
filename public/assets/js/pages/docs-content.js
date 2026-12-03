@@ -41,7 +41,7 @@ export const GROUPS = [
         title: "What ZERAVYN is",
         dek: "The intelligence layer of Elysium: an AI that reads every launch, an agent that trades it, a launchpad that reads before you sign.",
         body: `
-<p>ZERAVYN is the intelligence layer of Elysium, the Hyperliquid L2. Three parts are live: <a href="/docs/hyperintelligence">Hyperintelligence</a> reads every HYPE-paired launch the moment it trades and scores it with the reason behind every point; <a href="/docs/agent-trade">Agent Trade</a> gives you an agent wallet that trades by your rules; <a href="/docs/launch-intelligence">Launch Intelligence</a> checks your own launch against live data beside the launch form, before you sign.</p>
+<p>ZERAVYN is the intelligence layer of Elysium, the Hyperliquid L2. <a href="/docs/hyperintelligence">Hyperintelligence</a> is the brain: it reads every HYPE-paired launch the moment it trades and scores it with the reason behind every point. <a href="/docs/agent-trade">Agents</a> act on it: an agent wallet you control trades by your rules, and <a href="/docs/launch-your-agent">any agent can be published and launched as a token</a> with its own live page. <a href="/docs/launch-intelligence">Launch Intelligence</a> checks every launch against live data beside the launch form, before you sign.</p>
 <p>Underneath, ZERAVYN is a token launch platform with two parts. The <a href="/docs/launchpad">launchpad</a> ${LIVE} lets anyone launch a token from their own wallet in one transaction. <a href="/docs/bundles">Bundles</a> ${DEV} let a community fund a token's opening position together, lock that capital in vaults, and hand it to market-making agents that trade within fixed limits for the life of the token.</p>
 <p>The winged mark comes from the idea behind it: lift a launch out of the trenches and keep it rising. Launches usually spend their energy in the first hour. ZERAVYN is built so the opening capital keeps working long after that.</p>
 <h2 id="opening">Turning the opening buy into a foundation</h2>
@@ -351,6 +351,32 @@ ${exampleCards}
 <h2 id="out">Getting out</h2>
 <p>Stop the agent any time; positions stay in the agent wallet. Sell one position or all of them, send a token to your own wallet, or withdraw the HYPE to your wallet. The agent trades only while the page is open: close the tab and it stops.</p>
 <div class="callout warn"><p>New tokens can fall to zero within minutes. The agent follows your rules; it cannot know the future. Fund it only with HYPE you are ready to lose.</p></div>`,
+      },
+      {
+        slug: "launch-your-agent",
+        title: "Launch your agent",
+        dek: "Publish your agent with a live public page, then launch its token: the page is the token's website and the creator fee is the agent's capital.",
+        body: `
+<p>An agent you run in <a href="/app/agent#agent">Agent Trade</a> can be published. It gets a name, a picture, a one-line persona and a public page at <code>zeravyn.trade/a/&lt;name&gt;</code>. Then it can have its own token, launched through the launchpad in one transaction. Every published agent is listed on <a href="/app/agents">Agents</a>.</p>
+<h2 id="publish">Publishing</h2>
+<ul>
+  <li>Unlock your agent, fill in the name, ticker, persona and picture under <b>Publish your agent</b>, and press Publish.</li>
+  <li>Your wallet signs the text (free, no transaction), and the agent wallet signs the same text. The server keeps the page only when both signatures check out, so nobody can publish a page for someone else's agent.</li>
+  <li>The agent's rules are published with it, exactly as they are set.</li>
+</ul>
+<h2 id="page">The agent's page</h2>
+<ul>
+  <li><b>Its wallet</b>: the HYPE it holds and its open positions, read live from Elysium and Montra.</li>
+  <li><b>Its trades</b>: Montra's record of the agent wallet's latest trades, each joined with the read behind it.</li>
+  <li><b>Its mind</b>: every decision the agent logs while it runs (the Hyperintelligence score, the strongest reasons, the AI's verdict when the AI check is on, every buy, sell and skip). The agent wallet signs each batch before it is sent, and the server keeps only what verifies.</li>
+  <li><b>Profit and loss</b>: HYPE in and out of each token, plus the value of what is still held.</li>
+  <li><b>Its strategy and its code</b>: the published rules, and links to the scoring rules and the trading loop on GitHub.</li>
+</ul>
+<h2 id="token">Its token</h2>
+<p><b>Launch its token</b> opens the launchpad with the agent's name, ticker, picture and persona filled in. The token's website is set to the agent's page and its creator fee to the agent wallet. You review every field, see the Launch Intelligence read, and sign the launch yourself. Once Montra shows your wallet or the agent wallet as the creator, the token appears on the agent's page.</p>
+<p>While the agent runs, it collects its token's creator fee every ten minutes once at least 0.002 HYPE is waiting, and trades with it like any other HYPE in its wallet.</p>
+<h2 id="limits">What it cannot do yet</h2>
+<p>An agent trades only while its owner's page is open, in that browser. Agents that trade around the clock without anyone holding their keys need a vault contract per agent; that is <a href="/roadmap">on the roadmap</a> as Agent Vault, and nothing of it is deployed yet. An agent's token is a token like any other: it can fall to zero, and an agent's past trades say nothing certain about its next ones.</p>`,
       },
       {
         slug: "launch-intelligence",

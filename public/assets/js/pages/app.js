@@ -182,14 +182,14 @@ async function terms() {
 let W = null, wseq = 0;
 async function loadWallet() {
   const addr = wallet.address, my = ++wseq;
-  if (!addr) { W = null; paintWallet(); paintAgent(); paintMine(); return; }
+  if (!addr) { W = null; paintWallet(); paintAgent(); paintMine(); paintGuide(); return; }
   const get = (k) => api(`/api/wallet/${addr}/${k}`);
   const evm = fetch(HYPEREVM_RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getBalance", params: [addr, "latest"] }), signal: AbortSignal.timeout(8000) }).then((r) => r.json()).then((r) => Number(BigInt(r.result)) / 1e18);
   const [bal, hold, lau, lanes, trades, hevm] = await Promise.allSettled([api(`/api/balance/${addr}`), get("holdings"), get("launches"), get("lanes"), get("trades"), evm]);
   if (my !== wseq) return;
   const v = (r) => (r.status === "fulfilled" ? r.value : null);
   W = { addr, bal: v(bal)?.hype ?? null, hold: (v(hold)?.holdings || []).slice().sort((a, b) => (b.valueUsd || 0) - (a.valueUsd || 0)), launches: v(lau)?.tokens || [], lanes: v(lanes)?.tokens || [], trades: v(trades)?.trades || [], hevm: v(hevm), claim: null };
-  paintWallet(); paintMine(); paintAgent();
+  paintWallet(); paintMine(); paintAgent(); paintGuide();
   // creator fees waiting, read live from the hook through the lens
   const pools = W.lanes.filter((t) => t.poolId && t.recipient && t.recipient.toLowerCase() === addr.toLowerCase());
   if (pools.length) {
@@ -293,3 +293,38 @@ setInterval(() => { if (!document.hidden) markets(); }, 15_000);
 setInterval(() => { if (!document.hidden) intel(); }, 45_000);
 setInterval(() => { if (!document.hidden) stats(); }, 120_000);
 setInterval(() => { if (!document.hidden && wallet.address) loadWallet(); }, 60_000);
+
+/* ------------------------------------------------------------------ start here: six steps, ticked from live data */
+const GUIDE_OFF = "zeravyn.guide.off";
+let guideAgent = { addr: null, rec: null };
+async function paintGuide() {
+  const box = $("#gdSteps");
+  if (!box) return;
+  const off = localStorage.getItem(GUIDE_OFF) === "1";
+  $("#dkGuide").hidden = off; $("#gdShow").hidden = !off;
+  if (off) return;
+  const a = wallet.address?.toLowerCase() || null;
+  let prof = null;
+  if (a) { try { prof = await getProfile(a); } catch {} }
+  if (a && guideAgent.addr !== a) { guideAgent = { addr: a, rec: null }; try { guideAgent.rec = (await api(`/api/agents/by-owner/${a}`)).agent; } catch {} }
+  const agentWallet = a ? (() => { try { return JSON.parse(localStorage.getItem(`zeravyn.agent.${a}`) || "null"); } catch { return null; } })() : null;
+  const read = localStorage.getItem("zeravyn.guide.read") === "1";
+  const steps = [
+    { t: "Connect your wallet", p: "MetaMask or Rabby on Elysium. ZERAVYN never holds your keys.", done: !!a, act: a ? null : ["Connect", () => openWalletModal()] },
+    { t: "Set your profile", p: "A name and a picture next to your wallet, saved with a free signature.", done: !!prof?.name, act: a ? ["Set it up", () => openProfileModal({})] : null },
+    { t: "Read the market", p: "Hyperintelligence scores every launch with the reason behind every point.", done: read, href: "/app/agent#feed", mark: "read", label: "Open Hyperintelligence" },
+    { t: "Make a first trade", p: "Quick buy from a market row, or any token page. You sign every trade.", done: !!(W?.trades?.length), href: "/app/discover", label: "Open markets" },
+    { t: "Build your agent", p: "An agent wallet that trades by your rules, then publish it with its own page.", done: !!guideAgent.rec || !!agentWallet?.address, href: guideAgent.rec ? `/app/a/${guideAgent.rec.slug}` : "/app/agent#agent", label: guideAgent.rec ? "Open its page" : "Build it" },
+    { t: "Launch a token", p: "Yours, or your agent's. Launch Intelligence reads it before you sign.", done: !!(W?.launches?.length) || !!guideAgent.rec?.token, href: "/app/launch", label: "Open the launchpad" },
+  ];
+  const n = steps.filter((x) => x.done).length, next = steps.findIndex((x) => !x.done);
+  $("#gdN").textContent = n === steps.length ? "All six done" : `${n} of ${steps.length} done`;
+  $("#gdBar").style.width = (n / steps.length) * 100 + "%";
+  box.innerHTML = steps.map((x, i) => `<li class="${x.done ? "done" : ""}${i === next ? " next" : ""}"><span class="n">Step ${i + 1}<span class="ck">${x.done ? '<svg width="11" height="11" viewBox="0 0 24 24"><path fill="currentColor" d="M9.6 17.6 4 12l1.8-1.8 3.8 3.8 8.6-8.6L20 7.2z"/></svg>' : ""}</span></span><b>${esc(x.t)}</b><p>${esc(x.p)}</p>${x.act ? `<button type="button" class="go" data-i="${i}">${esc(x.act[0])} →</button>` : x.href ? `<a href="${x.href}"${x.mark ? ` data-mark="${x.mark}"` : ""}>${esc(x.label)} →</a>` : ""}</li>`).join("");
+  box.querySelectorAll("button.go").forEach((b) => (b.onclick = () => steps[+b.dataset.i].act[1]()));
+  box.querySelectorAll("[data-mark]").forEach((l) => l.addEventListener("click", () => localStorage.setItem("zeravyn.guide." + l.dataset.mark, "1")));
+}
+$("#gdHide").onclick = () => { localStorage.setItem(GUIDE_OFF, "1"); paintGuide(); };
+$("#gdShow").onclick = () => { localStorage.removeItem(GUIDE_OFF); paintGuide(); };
+addEventListener("zeravyn:profile", () => paintGuide());
+paintGuide();

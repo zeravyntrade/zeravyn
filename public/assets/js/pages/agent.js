@@ -3,7 +3,7 @@
    - Your agent: a wallet whose key is derived from a signature of the visitor's own wallet. The key is never stored or
      sent: it lives in this tab's memory while the page is open, and the same signature rebuilds it anywhere. The agent
      trades through Montra's LaunchRouter by the visitor's rules, signing from this browser. ZERAVYN's server never holds it. */
-import { mountShell, api, wallet, openWalletModal, requireWallet, toast, copy, esc, short, fmtNum, fmtUsd, safeUrl, identicon, $, $$, ELYSIUM } from "/assets/js/core.js";
+import { mountShell, api, wallet, openWalletModal, requireWallet, toast, copy, esc, short, fmtNum, fmtUsd, safeUrl, identicon, squarePic, $, $$, ELYSIUM } from "/assets/js/core.js";
 import { scoreRing, flagChips, FLAG_LABEL } from "/assets/js/intel-ui.js";
 
 mountShell();
@@ -54,6 +54,7 @@ function friendly(e) {
 
 /* ------------------------------------------------------------------ tabs */
 function showTab(t) {
+  if (t === "feed") try { localStorage.setItem("zeravyn.guide.read", "1"); } catch {}
   $$(".ag-tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
   $("#tabFeed").hidden = t !== "feed";
   $("#tabAgent").hidden = t !== "agent";
@@ -103,7 +104,9 @@ function save() { if (S.agent) localStorage.setItem(LS.state(S.agent.address), J
 const today = () => new Date().toISOString().slice(0, 10);
 function rollDay() { if (S.state.day !== today()) { S.state.day = today(); S.state.spent = "0"; } }
 function addLog(kind, text, hash = null) {
-  S.state.log.unshift({ t: Date.now(), kind, text, tx: hash });
+  const t = Date.now();
+  S.state.log.unshift({ t, kind, text, tx: hash });
+  if (PUB.rec) PUB.outbox.push({ t, kind, text: plain(text).slice(0, 300), tx: hash || null });
   S.state.log = S.state.log.slice(0, 200);
   save(); paintLog();
 }
@@ -134,6 +137,7 @@ async function unlock() {
       localStorage.setItem(LS.rec(owner), JSON.stringify({ address: w.address, created: Date.now() }));
     }
     S.agent = w; S.owner = owner;
+    loadPub();
     S.rules = { ...DEFAULT_RULES, ...loadJson(LS.rules(w.address), {}) };
     S.state = { positions: [], closed: [], cool: {}, log: [], day: today(), spent: "0", ...loadJson(LS.state(w.address), {}) };
     if (!rec?.address) addLog("info", `Agent wallet created: ${w.address}. Send it HYPE on Elysium to start.`);
@@ -147,6 +151,7 @@ async function unlock() {
 }
 function lock(reason) {
   stop(false);
+  PUB.rec = null; PUB.outbox = []; PUB.editing = false;
   S.agent = null; S.owner = null; S.state = null; S.bal = null; S.confirm = null;
   if (reason) toast(reason);
   paintAll();
@@ -200,7 +205,8 @@ async function buy(e, r, per) {
   S.state.positions.push({ ca: ethers.getAddress(lc), symbol: sym, name: e.name, image: e.imageUrl || null, tokens: after.toString(), bought: (after - before).toString(), cost: per.toString(), entry: entry.toString(), value: entry.toString(), pnl: (wei(entry) / wei(per) - 1) * 100, openedAt: Date.now(), buyTx: t.hash, score: r.score, label: r.label });
   S.state.spent = (BigInt(S.state.spent) + per).toString();
   S.state.cool[lc] = Date.now() + 6 * 3600_000;
-  addLog("buy", `Bought ${fmtT(after - before)} $${esc(sym)} for ${fmtH(per)} · score ${r.score} (${esc(r.label)})`, t.hash);
+  const why = (r.reasons || []).filter((x) => x.d > 0).sort((a, b) => b.d - a.d).slice(0, 2).map((x) => x.text).join(" ");
+  addLog("buy", `Bought ${fmtT(after - before)} $${esc(sym)} for ${fmtH(per)} · Hyperintelligence ${r.score}/100 (${esc(r.label)}, ${esc(r.confidence)} confidence)${why ? ` · ${esc(why)}` : ""}`, t.hash);
 }
 
 async function sell(p, why) {
@@ -277,6 +283,7 @@ async function tryEntry() {
   if (R.aiCheck) {
     const ai = await apiT(`/api/intel/${lc}/ai`);
     if (ai.verdict !== "buy") { st.cool[lc] = now + 30 * 60_000; return addLog("skip", `$${esc(c.symbol)} scored ${r.score}, but the AI says ${esc(ai.verdict)}${ai.why ? `: ${esc(ai.why)}` : "."}`); }
+    addLog("info", `$${esc(c.symbol)}: the AI's read says buy${ai.why ? `: ${esc(ai.why)}` : "."}`);
   }
   try { await buy(c, r, per); }
   catch (e) { st.cool[lc] = now + 10 * 60_000; addLog("error", `$${esc(c.symbol)}: ${esc(friendly(e))} It moves on to the next token.`); }
@@ -294,6 +301,7 @@ async function tick() {
     }
     await refreshBalance();
     if (S.state.positions.length < S.rules.maxPositions) await tryEntry();
+    await claimTokenFees().catch((e) => note("claim", `Creator fees: ${esc(friendly(e))}`));
     await refreshBalance();
   } catch (e) { note("tick", esc(friendly(e))); }
   finally { S.busy = false; dbg("tick end"); save(); paintWallet(); paintPositions(); }
@@ -315,6 +323,7 @@ function stop(log = true) {
   try { S.wake?.release(); } catch {}
   if (log && S.state) addLog("info", "Agent off. Open positions stay in the agent wallet.");
   paintWallet();
+  flushLog(true);
 }
 // one action at a time with the engine: wait for the current tick, then run
 async function manual(fn) {
@@ -455,7 +464,7 @@ $("#rules").addEventListener("submit", (e) => {
   addLog("info", `Rules saved: ${next.perBuy} HYPE per buy, at most ${next.maxPositions} open, ${next.dailyCap} HYPE a day, score ${next.minScore}+ (${next.confidence} confidence), take profit ${next.tp}%, stop loss ${next.sl}%.`);
   paintWallet();
 });
-function paintAll() { paintWallet(); paintPositions(); paintLog(); paintRules(); }
+function paintAll() { paintWallet(); paintPositions(); paintLog(); paintRules(); paintPub(); }
 
 /* ------------------------------------------------------------------ money in and out */
 async function fund() {
@@ -497,6 +506,154 @@ async function sendTokens(p) {
   }
   close(p, { soldFor: null, reason: "sent to your wallet" });
   addLog("info", `$${esc(p.symbol)} is in your wallet now; the agent no longer tracks it.`);
+}
+
+/* ------------------------------------------------------------------ publish: a public page, a signed log, its own token */
+// The page lives at zeravyn.trade/a/<slug>. Publishing signs the same text twice: once with your wallet, once with the
+// agent wallet (lib/agents.mjs checks both). The log the page shows is signed by the agent wallet before it is sent.
+const HOOK = "0x6b1216A40B65c83e9c9e18a562C446697B8cf8EC", LENS = "0xb4c202910C40C3A83F6C55683460790AaEc487d4";
+const PUB = { rec: null, outbox: [], editing: false, pic: undefined, lastBeat: 0, lastClaim: 0, busy: false };
+const plain = (h) => { const d = document.createElement("div"); d.innerHTML = String(h); return d.textContent.replace(/\s+/g, " ").trim(); };
+const slugOf = (n) => String(n || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24);
+const hex = (u8) => [...new Uint8Array(u8)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const sha = async (data) => hex(await crypto.subtle.digest("SHA-256", typeof data === "string" ? new TextEncoder().encode(data) : data));
+const RULE_KEYS = ["perBuy", "maxPositions", "dailyCap", "minScore", "maxAgeMin", "tp", "sl", "maxHoldH", "slippage"];
+function canonRules(r) {
+  const out = {};
+  for (const k of RULE_KEYS) out[k] = Number(r[k]);
+  out.confidence = ["low", "medium", "high"].includes(r.confidence) ? r.confidence : "medium";
+  for (const k of ["aiCheck", "exitOnDanger", "onlyZeravyn"]) out[k] = !!r[k];
+  return out;
+}
+const agentMsg = (o) => `ZERAVYN agent\nOwner: ${o.owner}\nAgent wallet: ${o.agent}\nName: ${o.name}\nTicker: ${o.ticker}\nPage: zeravyn.trade/a/${o.slug}\nPersona SHA-256: ${o.personaHash}\nRules SHA-256: ${o.rulesHash}\nPicture SHA-256: ${o.picHash}\nIssued: ${o.issued}`;
+const logMsg = (o) => `ZERAVYN agent log\nAgent wallet: ${o.agent}\nRunning: ${o.running ? "yes" : "no"}\nEntries SHA-256: ${o.entriesHash}\nIssued: ${o.issued}`;
+
+async function loadPub() {
+  if (!S.owner) return;
+  try { const r = await api(`/api/agents/by-owner/${S.owner}`); PUB.rec = r.agent && r.agent.agent.toLowerCase() === S.agent?.address.toLowerCase() ? r.agent : null; }
+  catch { PUB.rec = null; }
+  paintPub();
+}
+function paintPub() {
+  const box = $("#agPub");
+  if (!box) return;
+  if (!S.agent) { box.innerHTML = `<p class="pub-note">Unlock your agent to publish it: a live public page at zeravyn.trade/a/&lt;name&gt; with every trade and the Hyperintelligence read behind it, and a token you can launch for it.</p>`; return; }
+  const r = PUB.rec;
+  if (r && !PUB.editing) {
+    $("#pubState").textContent = r.token ? "published · token live" : "published";
+    box.innerHTML = `<div class="pub-me"><span class="pic">${r.avatar ? `<img src="${esc(r.avatar)}" alt="">` : identicon(r.agent, 72)}</span>
+        <div><h4>${esc(r.name)}<small>$${esc(r.ticker)}</small></h4><p>${esc(r.persona || "")}</p></div></div>
+      <div class="row"><a class="btn btn--sm btn--mint" href="/app/a/${esc(r.slug)}">Open its page</a>
+        ${r.token ? `<a class="btn btn--sm" href="/app/t/${esc(r.token.ca)}">Trade $${esc(r.token.symbol || r.ticker)}</a>` : `<button class="btn btn--sm" type="button" id="pubLaunch">Launch its token</button>`}
+        <button class="btn btn--sm btn--ghost" type="button" id="pubEdit">Edit</button></div>
+      <p class="pub-note">${r.token ? `The token's creator fee goes to this agent wallet; while the agent runs it collects it as trading capital.` : `Launching opens the launchpad with the agent's name, ticker and picture filled in. The token's website is the agent's page, and its creator fee goes to the agent wallet. You still review and sign it yourself.`} The page shows what the agent does while this tab runs it, signed by the agent wallet.</p>`;
+    $("#pubEdit").onclick = () => { PUB.editing = true; PUB.pic = undefined; paintPub(); };
+    $("#pubLaunch")?.addEventListener("click", launchToken);
+    return;
+  }
+  $("#pubState").textContent = r ? "editing" : "a public page and its own token";
+  const v = r || { name: "", ticker: "", persona: "" };
+  const picHtml = PUB.pic ? `<img src="${esc(PUB.pic)}" alt="">` : r?.avatar && PUB.pic === undefined ? `<img src="${esc(r.avatar)}" alt="">` : identicon(S.agent.address, 56);
+  box.innerHTML = `<form class="pub-f" id="pubForm">
+      <div class="two"><div><label for="pubName">Name</label><input id="pubName" maxlength="24" value="${esc(v.name)}" placeholder="VAELYN" ${r?.token ? "disabled" : ""}></div>
+        <div><label for="pubTicker">Ticker</label><input id="pubTicker" maxlength="10" value="${esc(v.ticker)}" placeholder="VAELYN"></div></div>
+      <div><label for="pubPersona">Persona · one line</label><textarea id="pubPersona" maxlength="200" placeholder="The keeper: buys only the cleanest reads and never chases.">${esc(v.persona)}</textarea></div>
+      <div class="pub-pic"><span class="pic" id="pubPicView">${picHtml}</span><div><input type="file" id="pubPic" accept="image/png,image/jpeg,image/webp" hidden><button class="btn btn--sm btn--ghost" type="button" id="pubPicBtn">Upload picture</button><p class="pub-note">PNG, JPEG or WebP, cropped to a square.</p></div></div>
+      <p class="pub-note">Its page: <b style="color:var(--text-strong)" id="pubSlug">zeravyn.trade/a/${esc(slugOf(v.name) || "…")}</b>. Publishing asks your wallet for a signature (free, no transaction) and the agent signs the same text. The rules on the right are published with it.</p>
+      <p class="pub-err" id="pubErr" hidden></p>
+      <div class="row"><button class="btn btn--mint" type="submit" id="pubGo">${r ? "Save changes" : "Publish agent"}</button>${r ? `<button class="btn btn--ghost" type="button" id="pubCancel">Cancel</button>` : ""}</div>
+    </form>`;
+  $("#pubName").oninput = (e) => { $("#pubSlug").textContent = "zeravyn.trade/a/" + (slugOf(e.target.value) || "…"); if (!$("#pubTicker").dataset.touched) $("#pubTicker").value = e.target.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 10); };
+  $("#pubTicker").oninput = (e) => { e.target.dataset.touched = "1"; e.target.value = e.target.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 10); };
+  $("#pubPicBtn").onclick = () => $("#pubPic").click();
+  $("#pubPic").onchange = async (e) => { const f = e.target.files?.[0]; if (!f) return; try { PUB.pic = await squarePic(f); $("#pubPicView").innerHTML = `<img src="${PUB.pic}" alt="">`; } catch (err) { toast(err.message, true); } };
+  $("#pubCancel")?.addEventListener("click", () => { PUB.editing = false; paintPub(); });
+  $("#pubForm").onsubmit = (e) => { e.preventDefault(); publish(); };
+}
+async function publish() {
+  const err = $("#pubErr"), go = $("#pubGo");
+  const show = (m) => { err.hidden = false; err.textContent = m; };
+  err.hidden = true;
+  const r = PUB.rec;
+  const name = (r?.token ? r.name : $("#pubName").value).trim().replace(/\s+/g, " "), ticker = $("#pubTicker").value.trim(), persona = $("#pubPersona").value.trim().replace(/\s+/g, " ");
+  if (!/^[A-Za-z0-9][A-Za-z0-9 ._-]{1,23}$/.test(name)) return show("A name is 2 to 24 letters, numbers, spaces, dots, dashes or underscores.");
+  if (!/^[A-Z0-9]{2,10}$/.test(ticker)) return show("A ticker is 2 to 10 capital letters or numbers.");
+  const slug = slugOf(name);
+  const owner = S.owner.toLowerCase(), agent = S.agent.address.toLowerCase();
+  const rules = canonRules(S.rules);
+  let picture = null, picHash = "none";
+  if (PUB.pic) { picture = PUB.pic; const b64 = PUB.pic.split(",")[1]; picHash = await sha(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))); }
+  else if (PUB.pic === undefined && r?.avatar) { picture = "keep"; picHash = r.picHash || "none"; }
+  const issued = new Date().toISOString();
+  const msg = agentMsg({ owner, agent, name, ticker, slug, personaHash: await sha(persona), rulesHash: await sha(JSON.stringify(rules)), picHash, issued });
+  go.disabled = true; go.textContent = "Sign in your wallet…";
+  try {
+    const ownerSig = await wallet.provider.request({ method: "personal_sign", params: [ethers.hexlify(ethers.toUtf8Bytes(msg)), S.owner] });
+    const agentSig = await S.agent.signMessage(msg);
+    go.textContent = "Publishing…";
+    PUB.rec = await api("/api/agents", { method: "POST", body: JSON.stringify({ owner, agent, name, ticker, persona, rules, picture, issued, ownerSig, agentSig }) });
+    PUB.editing = false; PUB.pic = undefined;
+    toast(`Published: zeravyn.trade/a/${PUB.rec.slug}`);
+    addLog("info", `Published as ${esc(PUB.rec.name)} ($${esc(PUB.rec.ticker)}): zeravyn.trade/a/${esc(PUB.rec.slug)}`);
+    paintPub(); flushLog(true);
+  } catch (e) { show(friendly(e)); go.disabled = false; go.textContent = r ? "Save changes" : "Publish agent"; }
+}
+// the launchpad opens with the agent filled in: its page as the website, its wallet as the fee recipient
+async function launchToken() {
+  const r = PUB.rec;
+  if (!r) return;
+  let image = null;
+  if (r.avatar) {
+    try {
+      const b = await fetch(r.avatar).then((x) => x.blob());
+      image = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(b); });
+    } catch {}
+  }
+  const page = `https://zeravyn.trade/a/${r.slug}`;
+  const handoff = {
+    name: r.name, symbol: r.ticker,
+    description: `${r.persona ? r.persona + " " : ""}${r.name} is a ZERAVYN agent: it trades Elysium with Hyperintelligence by published rules, and every trade, with the read behind it, is on its page: zeravyn.trade/a/${r.slug}. The creator fee goes to the agent wallet as trading capital.`.slice(0, 2000),
+    website: page, siteLink: false, feeRoute: "address", feeTo: S.agent.address,
+    ...(image ? { image, imageName: `${r.slug}.png` } : {}), agentSlug: r.slug,
+  };
+  localStorage.setItem("zeravyn.handoff", JSON.stringify(handoff));
+  if (S.running) toast("The agent keeps running in this tab only: the launchpad opens in a new tab.");
+  window.open("/app/launch", S.running ? "_blank" : "_self");
+}
+// the signed log: new lines every 15 seconds, and a heartbeat every minute while the agent runs
+async function flushLog(force = false) {
+  const r = PUB.rec;
+  if (!r || !S.agent || PUB.busy) return;
+  const beatDue = Date.now() - PUB.lastBeat > 60_000;
+  if (!PUB.outbox.length && !force && !(S.running && beatDue)) return;
+  PUB.busy = true;
+  const entries = PUB.outbox.splice(0, 40);
+  try {
+    const issued = new Date().toISOString();
+    const msg = logMsg({ agent: S.agent.address.toLowerCase(), entriesHash: await sha(JSON.stringify(entries)), running: S.running, issued });
+    const signature = await S.agent.signMessage(msg);
+    await api(`/api/agents/${r.slug}/log`, { method: "POST", body: JSON.stringify({ entries, running: S.running, issued, signature }) });
+    PUB.lastBeat = Date.now();
+  } catch (e) {
+    if (!/400|older|too old|not signed/i.test(String(e?.message))) PUB.outbox.unshift(...entries);
+  } finally { PUB.busy = false; }
+}
+setInterval(() => flushLog(false), 15_000);
+// the agent token's creator fee, when it pays this agent wallet directly: collected every 10 minutes while running
+async function claimTokenFees() {
+  const r = PUB.rec;
+  if (!r?.token?.ca || Date.now() - PUB.lastClaim < 10 * 60_000) return;
+  PUB.lastClaim = Date.now();
+  const card = await apiT(`/api/token/${r.token.ca}`);
+  if (!card?.poolId || String(card.recipient || "").toLowerCase() !== S.agent.address.toLowerCase()) return;
+  const lens = new ethers.Contract(LENS, ["function creatorClaimable(address hook,bytes32 poolId) view returns (uint256)"], provider);
+  const owed = await lens.creatorClaimable(HOOK, card.poolId);
+  if (owed < ethers.parseEther("0.002")) return;
+  const hook = new ethers.Contract(HOOK, ["function claim(bytes32 poolId,address to) returns (uint256)"], S.agent);
+  const t = await hook.claim(card.poolId, S.agent.address);
+  const rc = await t.wait();
+  if (rc?.status !== 1) throw new Error("The claim reverted.");
+  addLog("claim", `Collected ${fmtH(owed)} of $${esc(r.token.symbol || r.ticker)} creator fees as trading capital.`, t.hash);
 }
 
 /* ------------------------------------------------------------------ boot */
