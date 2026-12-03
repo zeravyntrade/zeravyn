@@ -123,11 +123,13 @@ export const ico = {
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></svg>',
   arrowUp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M7 17L17 7M9 7h8v8"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg>',
+  gh: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.6a10.4 10.4 0 0 0-3.3 20.3c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.4-3.5-1.4-.5-1.2-1.2-1.5-1.2-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.5 1.1 3.1.9.1-.7.4-1.1.7-1.4-2.3-.3-4.7-1.2-4.7-5.1 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.3.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.2 0c2-1.4 2.9-1.1 2.9-1.1.6 1.5.2 2.5.1 2.8.7.8 1.1 1.7 1.1 2.8 0 4-2.4 4.8-4.7 5.1.4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.4 10.4 0 0 0 12 1.6z"/></svg>',
   tg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.6 2.9 10.8c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.4-1.5zM8.3 13.6l9.6-6.1c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.4-1.6-4.9z"/></svg>',
   copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="8" y="8" width="12" height="12"/><path d="M16 8V4H4v12h4"/></svg>',
 };
 export const X_URL = "https://x.com/zeravyntrade";
 export const TG_URL = "https://t.me/zeravyntrade";
+export const GH_URL = "https://github.com/zeravyntrade/zeravyn";
 
 /* ------------------------------------------------------------------ shell */
 // trading, launching, the agent and the wallet pages live in the app (/app); the site header keeps the reading pages
@@ -152,6 +154,7 @@ function headerHtml() {
       <div class="bar__social">
         <a class="bar__ico" href="${X_URL}" target="_blank" rel="noopener" aria-label="ZERAVYN on X">${ico.x.replace("<svg", '<svg width="15" height="15"')}</a>
         <a class="bar__ico" id="barTg" href="${TG_URL}" target="_blank" rel="noopener" aria-label="ZERAVYN on Telegram">${ico.tg.replace("<svg", '<svg width="16" height="16"')}</a>
+        <a class="bar__ico" href="${GH_URL}" target="_blank" rel="noopener" aria-label="ZERAVYN on GitHub">${ico.gh.replace("<svg", '<svg width="15" height="15"')}</a>
       </div>
       <span class="bar__sep" aria-hidden="true"></span>
       <a class="bar__app" href="/app">${appIco.deck.replace("<svg", '<svg width="15" height="15"')}<span>Open app</span></a>
@@ -173,7 +176,7 @@ function footerHtml() {
       ${col("Agents", [["How Hyperintelligence reads", "/docs/hyperintelligence"], ["Agent Trade guide", "/docs/agent-trade"], ["Launch an Agent", null, 1], ["About the Engine", "/docs/engine"]])}
       ${col("Wallet", [["Your Positions", "/app/portfolio"], ["Claim Fees", "/app/portfolio#fees"], ["Your Launches", "/app/portfolio#launches"], ["Fund your wallet", "/app/fund"]])}
       ${col("Resources", [["Docs", "/docs"], ["$ZERAV fees", "/fees"], ["Roadmap", "/roadmap"], ["Verify", "/verify"], ["Contracts", "/docs/contracts"], ["Brand kit", null, 1], ["Risk disclosure", "/risk"]])}
-      <div class="foot__social"><h4>Community</h4><ul><li><a href="${X_URL}" target="_blank" rel="noopener">${ico.x.replace("<svg", '<svg width="13" height="13"')}X · @zeravyntrade</a></li><li><a id="footTg" href="${TG_URL}" target="_blank" rel="noopener">${ico.tg.replace("<svg", '<svg width="13" height="13"')}<span>Telegram</span></a></li><li><a href="https://t.me/zeravAgent_bot" target="_blank" rel="noopener">${ico.tg.replace("<svg", '<svg width="13" height="13"')}Ask the ZERAVYN agent</a></li></ul></div>
+      <div class="foot__social"><h4>Community</h4><ul><li><a href="${X_URL}" target="_blank" rel="noopener">${ico.x.replace("<svg", '<svg width="13" height="13"')}X · @zeravyntrade</a></li><li><a id="footTg" href="${TG_URL}" target="_blank" rel="noopener">${ico.tg.replace("<svg", '<svg width="13" height="13"')}<span>Telegram</span></a></li><li><a href="https://t.me/zeravAgent_bot" target="_blank" rel="noopener">${ico.tg.replace("<svg", '<svg width="13" height="13"')}Ask the ZERAVYN agent</a></li><li><a href="${GH_URL}" target="_blank" rel="noopener">${ico.gh.replace("<svg", '<svg width="13" height="13"')}GitHub · zeravyntrade</a></li></ul></div>
       <div class="foot__risk"><h4>Risk disclosure</h4><p>ZERAVYN is experimental software on a young network. Capital committed to a bundle is not returned, trading fees are not guaranteed, you can lose everything you put in, and nothing here is investment advice. <a class="ulink" href="/risk">Read the full risk disclosure</a></p></div>
     </div>
     <div class="foot__base">
@@ -263,7 +266,7 @@ function appChrome() {
     <div class="zrail__foot">
       <div class="zrail__net" title="Elysium, chain 99901"><i class="zrail__pulse"></i><span>Elysium</span><b id="railBlock">…</b></div>
       <div class="zrail__links"><a href="/">${sIco.site}<span>Website</span></a><a href="/risk"><span>Risk</span></a>
-        <a href="${X_URL}" target="_blank" rel="noopener" aria-label="X">${ico.x}</a><a id="barTg" href="${TG_URL}" target="_blank" rel="noopener" aria-label="Telegram">${ico.tg}</a></div>
+        <a href="${X_URL}" target="_blank" rel="noopener" aria-label="X">${ico.x}</a><a id="barTg" href="${TG_URL}" target="_blank" rel="noopener" aria-label="Telegram">${ico.tg}</a><a href="${GH_URL}" target="_blank" rel="noopener" aria-label="GitHub">${ico.gh}</a></div>
       <button class="zrail__fold" id="railFold" type="button" aria-label="Collapse the menu">${sIco.fold}</button>
     </div>
   </aside>`;
