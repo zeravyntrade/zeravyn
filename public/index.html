@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZERAVYN · the intelligence layer of Elysium</title>
+<meta name="description" content="Hyperintelligence reads every launch on Elysium, Agent Trade trades it by your rules, and Launch Intelligence checks your own launch before you sign. On Elysium, Hyperliquid's L2.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ZERAVYN"><meta property="og:title" content="ZERAVYN · the intelligence layer of Elysium"><meta property="og:description" content="Hyperintelligence reads every launch on Elysium, Agent Trade trades it by your rules, and Launch Intelligence checks your own launch before you sign. On Elysium, Hyperliquid's L2."><meta property="og:image" content="https://zeravyn.trade/assets/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ZERAVYN · the intelligence layer of Elysium"><meta name="twitter:description" content="Hyperintelligence reads every launch on Elysium, Agent Trade trades it by your rules, and Launch Intelligence checks your own launch before you sign. On Elysium, Hyperliquid's L2."><meta name="twitter:image" content="https://zeravyn.trade/assets/img/og.jpg">
+<link rel="icon" type="image/png" href="/assets/brand/favicon.png?v=4"><link rel="apple-touch-icon" href="/assets/brand/apple-touch.png?v=4">
+<link rel="preload" href="/assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/zeravyn.css">
+<style>
+  .ticker{position:relative;border-block:1px solid var(--hairline);background:#000403;overflow:hidden;height:46px;display:flex;align-items:center}
+  .ticker__lbl{position:absolute;left:0;top:0;bottom:0;z-index:2;display:flex;align-items:center;gap:10px;padding:0 18px 0 var(--gut);background:linear-gradient(90deg,#000403 70%,#00040300);font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-muted)}
+  .ticker__lbl i{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint);animation:blink 2s infinite}
+  .ticker__run{display:flex;gap:38px;white-space:nowrap;padding-left:100%;animation:tick 70s linear infinite}
+  .ticker:hover .ticker__run{animation-play-state:paused}
+  .ticker__run a{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11.5px;color:var(--text-body);text-decoration:none}
+  .ticker__run a:hover{color:var(--mint)}
+  .ticker__run img{width:20px;height:20px;object-fit:cover;border:1px solid var(--keyline)}
+  .ticker__run b{color:var(--text-strong);font-weight:700}
+  .ticker__run .up{color:var(--up)}.ticker__run .dn{color:var(--down)}
+  @keyframes tick{to{transform:translateX(-100%)}}
+  .lp{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,90px);align-items:center}
+  .ticket{border:1px solid var(--keyline);background:var(--bone-600);position:relative;margin-bottom:4px}
+  .ticket:after{content:"";position:absolute;left:-1px;right:-1px;top:100%;height:4px;background:var(--cast-dots)}
+  .ticket__top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--keyline);font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-strong)}
+  .ticket__top span{display:inline-flex;align-items:center;gap:8px;color:var(--mint)}
+  .ticket__top span i{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint);animation:blink 2s infinite}
+  .ticket__rows>div{display:flex;justify-content:space-between;gap:16px;padding:13px 18px;border-bottom:1px solid var(--hairline);font-size:13.5px;color:var(--text-body)}
+  .ticket__rows b{font-family:var(--mono);font-size:12.5px;color:var(--text-strong);text-align:right}
+  .ticket__tiers{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .ticket__tiers em{font-style:normal;font-family:var(--mono);font-size:11px;border:1px solid var(--keyline);padding:3px 7px;color:var(--mint)}
+  .ticket__foot{display:flex;gap:10px;padding:16px 18px;flex-wrap:wrap}
+  .lp__art{position:relative;aspect-ratio:2.35/1;border:1px solid var(--keyline);overflow:hidden;margin-top:26px}
+  .lp ul{list-style:none;padding:0;margin:22px 0 28px;display:grid;gap:12px}
+  .lp li{display:flex;gap:14px;align-items:baseline;font-size:15px;color:var(--text-body)}
+  .lp li b{font-family:var(--mono);font-size:10px;color:var(--mint);letter-spacing:.06em}
+  @media (max-width:900px){.lp{grid-template-columns:1fr}}
+  .i3-h{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 56px;align-items:end;max-width:1320px;margin:0 auto 34px}
+  .i3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:1320px;margin:0 auto;border:1px solid var(--keyline);background:linear-gradient(180deg,#021411,#000604 70%)}
+  .i3c{position:relative;display:flex;flex-direction:column;padding:clamp(24px,2.6vw,38px);border-right:1px solid var(--hairline);overflow:hidden;isolation:isolate}
+  .i3c:last-child{border-right:0}
+  .i3c:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,var(--c),transparent 75%)}
+  .i3c:after{content:"";position:absolute;right:-100px;top:-100px;width:300px;height:300px;z-index:-1;background:radial-gradient(circle,color-mix(in srgb,var(--c) 14%,transparent),transparent 66%)}
+  .i3c__n{font-family:var(--display);font-weight:800;font-size:58px;line-height:1;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--c) 55%,transparent);margin-bottom:22px}
+  .i3c__k{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--c)}
+  .i3c h3{margin:10px 0 12px;font-family:var(--display);font-weight:800;font-stretch:108%;font-size:clamp(21px,1.8vw,27px);line-height:1.12;color:var(--text-strong)}
+  .i3c p{margin:0 0 22px;font-size:15px;line-height:1.65;color:var(--text-body)}
+  .i3c a{margin-top:auto;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--c);text-decoration:none}
+  .i3c a:hover{text-decoration:underline;text-underline-offset:3px}
+  @media (max-width:1000px){.i3{grid-template-columns:1fr}.i3c{border-right:0;border-bottom:1px solid var(--hairline)}.i3c:last-child{border-bottom:0}.i3-h{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="h-hero">
+    <div class="wall" id="wall"></div>
+    <div class="say">
+      <div class="say__cawrap"><div class="say__ca" id="heroCa"><span class="k">$ZERAV contract</span><code>Announced here and on X at launch. Any address posted before that is fake.</code><button class="say__copy" id="heroCopy" type="button" hidden>Copy</button></div>
+      <div class="say__buy" id="heroBuy" hidden></div></div>
+      <h1 id="h-hero" class="say__title">The intelligence layer<em>of Elysium.</em></h1>
+      <p style="margin:0">
+        <span class="say__pitch">An AI that reads every launch. An agent that trades it. A launchpad that reads before you sign.</span>
+        <span class="say__body">Hyperintelligence scores every token on Elysium the moment it trades. Agent Trade buys and sells by your rules from a wallet only you control. Launch Intelligence checks your own launch against live data before it goes out.</span>
+      </p>
+      <div class="say__actions">
+        <a class="btn btn--lg" href="/app">Open the app <span id="i1"></span></a>
+        <a class="btn btn--lg btn--ghost" href="/app/launch">Launch a token</a>
+      </div>
+    </div>
+    <div class="wall__cap" id="wallCap"></div>
+    <div class="wall__ctl">
+      <button type="button" class="wall__step" id="wPrev" aria-label="Previous image">←</button>
+      <span class="wall__cd" aria-hidden="true"><i id="wFill"></i></span>
+      <button type="button" class="wall__step" id="wNext" aria-label="Next image">→</button>
+    </div>
+  </section>
+
+  <div class="ticker" aria-label="Newest tokens on Elysium">
+    <div class="ticker__lbl"><i></i>New on Elysium</div>
+    <div class="ticker__run" id="ticker"></div>
+  </div>
+
+  <!-- THE THREE INTELLIGENCES -->
+  <section class="band band--chassis" id="intel3" aria-labelledby="h-i3">
+    <div class="band__in band__in--wide">
+      <div class="i3-h reveal">
+        <div><span class="kick">What runs here</span><h2 id="h-i3" class="h2" style="font-stretch:100%;font-weight:800;font-size:clamp(34px,4.2vw,56px);letter-spacing:-.05em">Three intelligences.<br><span class="em-aurora">One deck.</span></h2></div>
+        <p class="lede" style="font-size:16px">ZERAVYN reads the market for you, trades it the way you tell it to, and checks every launch before it goes out. Everything runs through Montra on Elysium and is signed by your own wallet.</p>
+      </div>
+      <div class="i3 reveal">
+        <article class="i3c" style="--c:var(--mint)">
+          <span class="i3c__n">01</span><span class="i3c__k">Hyperintelligence</span>
+          <h3>The AI that reads every launch.</h3>
+          <p>Every HYPE-paired token on Elysium is read the moment it trades: who holds it, whether the creator is selling, where the money flows. A score out of 100 with the reason behind every point, and a short AI read: buy, watch or avoid.</p>
+          <a href="/app/agent#feed">Open Hyperintelligence →</a>
+        </article>
+        <article class="i3c" style="--c:var(--cyan)">
+          <span class="i3c__n">02</span><span class="i3c__k">Agent Trade</span>
+          <h3>An agent that trades by your rules.</h3>
+          <p>An agent wallet you control buys the launches that pass your score, confidence and age rules, and sells at your take profit, stop loss or time limit. Its key is made in your browser from your own signature and never leaves it.</p>
+          <a href="/app/agent#agent">Set up your agent →</a>
+        </article>
+        <article class="i3c" style="--c:var(--violet-2)">
+          <span class="i3c__n">03</span><span class="i3c__k">Launch Intelligence</span>
+          <h3>A launchpad that reads before you sign.</h3>
+          <p>Beside the launch form, your ticker is checked against every token on Elysium, your settings are scored by the same rules Hyperintelligence uses, and every tax tier shows how it has graduated lately, from real launches.</p>
+          <a href="/app/launch">Launch a token →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ECONOMY -->
+  <section class="band band--chassis band--dither" id="economy" aria-labelledby="h-econ">
+    <div class="band__in band__in--wide">
+      <div class="head2 reveal" style="max-width:1120px;margin-inline:auto">
+        <span class="kick">The ZERAVYN economy</span>
+        <h2 id="h-econ" class="h2" style="font-stretch:100%;font-weight:800;font-size:clamp(34px,4.2vw,56px);letter-spacing:-.05em">Built to keep<br>the market moving.</h2>
+        <p class="lede" style="font-size:16px">ZERAVYN keeps launches smooth, fair and profitable. After launch, agents put the opening supply to work so markets keep trading and backers keep earning.</p>
+      </div>
+      <div class="tiles reveal" id="tiles">
+        <section class="tile" id="tA">
+          <div class="tile__top"><span class="tile__label">HYPE · Hyperliquid <span class="info" data-tip="HYPE/USD from Hyperliquid's own order book. HYPE is the gas and the pair asset of every ZERAVYN launch.">i</span></span>
+            <div class="seg" data-range="7d"><button data-r="24h">24H</button><button data-r="7d" aria-pressed="true">7D</button><button data-r="30d">30D</button><button data-r="all">ALL</button></div></div>
+          <div class="tile__value"><b data-v>—</b><span class="pill" data-p></span></div>
+          <div class="tile__sub" data-s>Loading…</div>
+          <div class="tile__chart" data-c><div class="tile__legend"><span style="color:var(--aqua)"><i></i>HYPE price</span><span style="color:#7d96a8"><i class="sq"></i>Volume (HYPE)</span></div></div>
+        </section>
+        <section class="tile" id="tB">
+          <div class="tile__top"><span class="tile__label">Tokens launched <span class="info" data-tip="Tokens launched through Montra, Elysium's launchpad, per day. ZERAVYN launches through the same factory.">i</span></span>
+            <div class="seg"><button data-r="7" aria-pressed="true">7D</button><button data-r="30">30D</button><button data-r="90">ALL</button></div></div>
+          <div class="tile__value"><b data-v>—</b><span class="pill" data-p></span></div>
+          <div class="tile__sub" data-s>Loading…</div>
+          <div class="tile__chart" data-c><div class="tile__legend"><span style="color:var(--aqua)"><i class="sq"></i>Launched per day</span><span style="color:var(--mint)"><i></i>Running count</span></div></div>
+        </section>
+        <section class="tile" id="tC">
+          <div class="tile__top"><span class="tile__label">Creator fees <span class="info" data-tip="Trading fees paid to token creators on Elysium's HYPE pools (total fees less Montra's protocol share), valued at today's HYPE price.">i</span></span>
+            <div class="seg"><button data-r="7" aria-pressed="true">7D</button><button data-r="30">30D</button><button data-r="90">ALL</button></div></div>
+          <div class="tile__value"><b data-v>—</b><span class="pill" data-p></span></div>
+          <div class="tile__sub" data-s>Loading…</div>
+          <div class="tile__chart" data-c><div class="tile__legend"><span style="color:var(--aqua)"><i class="sq"></i>Earned per day</span><span style="color:var(--mint)"><i></i>Running total</span></div></div>
+        </section>
+        <section class="tile tile--wide" id="tD">
+          <div class="tile__top"><span class="tile__label">Launchpad volume <span class="info" data-tip="Volume traded on every HYPE-paired launch pool on Elysium, per day, at today's HYPE price.">i</span></span>
+            <div class="seg"><button data-r="7" aria-pressed="true">7D</button><button data-r="30">30D</button><button data-r="90">ALL</button></div></div>
+          <div class="tile__value"><b data-v>—</b><span class="pill" data-p></span></div>
+          <div class="tile__sub" data-s>Loading…</div>
+          <div class="tile__chart" data-c><div class="tile__legend"><span style="color:var(--mint)"><i class="sq"></i>Volume per day</span><span style="color:#d9fff6"><i></i>Running total</span></div></div>
+        </section>
+      </div>
+      <p class="tile__src" id="src" style="max-width:1320px;margin:12px auto 0">Live · sources: Hyperliquid info API, Montra on Elysium.</p>
+    </div>
+  </section>
+
+  <!-- BUNDLE STORY -->
+  <section class="band band--panel" id="bundle" aria-labelledby="h-bundle">
+    <div class="band__in">
+      <div class="head2 reveal">
+        <h2 id="h-bundle" class="h2">ZERAVYN builds bundles that work.</h2>
+        <p class="lede">A bundle is a set of early, low-risk purchases made together. ZERAVYN assembles it, then locks the capital in agent vaults that keep the market liquid and earn yield.</p>
+      </div>
+      <div class="duel reveal">
+        <div class="duel__panel" data-art="/assets/img/without.jpg" data-cell="4"><h3>Without ZERAVYN</h3><p>The bundle <strong>dumps on</strong> the market.</p></div>
+        <div class="duel__panel duel__panel--with" data-art="/assets/img/with.jpg" data-cell="4"><h3>With ZERAVYN</h3><p>The bundle <strong>carries</strong> the market.</p></div>
+        <div class="duel__vs">VS</div>
+      </div>
+      <div class="reward reveal">
+        <div class="reward__copy">
+          <h3 class="h3" style="font-size:clamp(28px,2.6vw,34px)">Create Your<br>Perfect Market</h3>
+          <ul>
+            <li><span id="li1"></span>Build custom allowlists</li>
+            <li><span id="li2"></span>Raise HYPE from your community</li>
+            <li><span id="li3"></span>Earn passive income</li>
+          </ul>
+          <div><a class="btn" href="/docs/bundles">How bundles work <span id="i2"></span></a></div>
+        </div>
+        <div class="reward__calc calc">
+          <div class="calc__top"><span>Curve phase · <b id="cPhase" style="font-weight:400;color:var(--mint)">Opening range</b></span><span style="color:var(--text-muted)">Montra · HYPE</span></div>
+          <div class="calc__big">
+            <div class="calc__grid" id="cGrid"></div>
+            <div><div class="calc__pct"><span id="cPct">20</span><small>%</small></div><div class="calc__tokens"><span id="cTok">200,000,000</span> tokens captured</div></div>
+          </div>
+          <div class="calc__row"><span>Token supply captured</span><b style="font-family:var(--mono);font-size:12px;color:var(--mint)" id="cPct2">20%</b></div>
+          <div class="range"><input type="range" id="cRange" min="1" max="91" value="20" aria-label="Token supply captured"></div>
+          <div class="range__ends"><span>1%</span><span>Drag to explore</span><span>91%</span></div>
+          <hr>
+          <div class="calc__rows">
+            <div class="calc__row"><span>Purchase cost</span><b class="big" id="cCost">—</b></div>
+            <div class="calc__row"><span>Starting market cap <small>(FDV)</small></span><b id="cFdv">—</b></div>
+            <div class="calc__row"><span>Agent capital · token value</span><b id="cAgent">—</b></div>
+            <div><a class="textlink" href="/docs/curve" style="padding-bottom:4px">How this is calculated</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARE -->
+  <section class="band band--chassis" id="compare" aria-labelledby="h-compare">
+    <div class="band__in">
+      <div class="reveal" style="margin-bottom:34px">
+        <h2 id="h-compare" class="h2 h2--wide" style="font-stretch:100%;font-weight:800;margin-bottom:22px">ZERAVYN Tokens are Better to Trade</h2>
+        <p class="lede" style="max-width:58ch">Bundle capital is locked for good. Agents trade it under strict hourly limits, compounding capital over time and keeping the market active.</p>
+      </div>
+      <div class="compare reveal">
+        <div class="compare__p"><div class="compare__h"><span class="who">Everyone else</span><span id="cmpA">—</span></div>
+          <div class="compare__leg"><span><i style="background:var(--aqua)"></i>BUY</span><span><i style="background:var(--sell)"></i>SELL</span></div><div id="chartA"></div></div>
+        <div class="compare__p"><div class="compare__h"><span class="brand"><img src="/assets/brand/mark.png?v=4" alt="">ZERAVYN</span><span id="cmpB">—</span></div>
+          <div class="compare__leg"><span><i style="background:var(--aqua)"></i>BUY</span><span><i style="background:var(--sell)"></i>SELL</span></div><div id="chartB"></div></div>
+      </div>
+      <p class="compare__note">Illustration of how the two models behave, not a record of any token.</p>
+    </div>
+  </section>
+
+  <!-- LAUNCHPAD -->
+  <section class="band band--desk band--rule" id="launchpad" aria-labelledby="h-lp">
+    <div class="band__in">
+      <div class="lp">
+        <div class="reveal">
+          <div class="funds__status"><span>ZERAVYN launchpad</span><span style="color:var(--mint)">Live</span></div>
+          <h2 id="h-lp" class="funds__title">Or launch it straight <em class="em-aurora">into the air</em></h2>
+          <p class="lede">No raise needed. Name it, pick your tax and anti-snipe window, add a first buy, and deploy from your own wallet. One transaction opens a locked Uniswap v4 pool on Elysium through Montra.</p>
+          <ul>
+            <li><b>01</b>Identity · name, ticker, artwork and links, fixed on chain</li>
+            <li><b>02</b>Setup · tax tier, anti-snipe window, first buy, fee route</li>
+            <li><b>03</b>Deploy · signed by you, live in about a second</li>
+          </ul>
+          <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn--lg" href="/app/launch">Open the launchpad <span id="i3"></span></a><a class="btn btn--lg btn--ghost" href="/docs/launching">Launch guide</a></div>
+        </div>
+        <div class="reveal">
+          <div class="ticket">
+            <div class="ticket__top">Launch terms<span><i></i>Read live from the factory</span></div>
+            <div class="ticket__rows" id="terms">
+              <div><span>Network</span><b>Elysium · chain 99901</b></div>
+              <div><span>Launch fee</span><b data-k="fee">—</b></div>
+              <div><span>Supply</span><b data-k="supply">—</b></div>
+              <div><span>Tax tiers</span><div class="ticket__tiers" data-k="tiers">—</div></div>
+              <div><span>Anti-snipe windows</span><b data-k="snipe">—</b></div>
+              <div><span>Protocol share per trade</span><b data-k="proto">—</b></div>
+              <div><span>Factory</span><b data-k="factory">—</b></div>
+            </div>
+            <div class="ticket__foot"><a class="btn btn--sm btn--mint" href="/app/launch">Start a launch</a><a class="btn btn--sm btn--ghost" href="/app/discover">See what is trading</a></div>
+          </div>
+          <div class="lp__art" data-art="/assets/img/hero-steps.jpg" data-cell="4"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FUNDS -->
+  <section class="band band--panel" id="funds" aria-labelledby="h-funds">
+    <div class="band__in">
+      <div class="funds">
+        <div class="reveal">
+          <div class="funds__status"><span>Momentum funds</span><span>Under development</span></div>
+          <h2 id="h-funds" class="funds__title">Momentum Funds: <em class="em-aurora">a new way to invest</em></h2>
+          <p class="lede" style="margin-bottom:30px">Memecoins move billions of dollars every year. ZERAVYN bundles let anyone take a share of the fees without having to trade the coins themselves.</p>
+          <a class="textlink" href="/docs/fees">Where the fees come from <span id="i4"></span></a>
+        </div>
+        <div class="circuit reveal">
+          <div class="circuit__row"><span><small>01</small>Deploy capital</span><span class="arr">→</span><span><small>02</small>Trade bundles</span></div>
+          <div class="circuit__art" data-art="/assets/img/scale.jpg" data-cell="4"></div>
+          <div class="circuit__row"><span><small>03</small>Earn fees</span><span class="arr">→</span><span><small>04</small>Compound</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECURITY -->
+  <section class="band band--chassis band--rule" id="security" aria-labelledby="h-sec">
+    <div class="band__in">
+      <div class="reveal">
+        <h2 id="h-sec" class="h2 h2--wide" style="font-stretch:100%;font-weight:800;margin-bottom:22px">Engineered for maximum security</h2>
+        <p class="lede" style="max-width:62ch">Capital committed to an ZERAVYN bundle can never be withdrawn, and strict hourly trading limits keep agents from ever harming the market.</p>
+      </div>
+      <ol class="beats reveal">
+        <li class="beat" data-art="/assets/img/sec-committed.jpg" data-cell="4"><h3>Capital stays committed.</h3><p>Bundles lock at launch. Backers cannot withdraw, and the tokens fund market-making strategies for the life of the token.</p></li>
+        <li class="beat" data-art="/assets/img/sec-guard.jpg" data-cell="4"><h3>Agents protect the market.</h3><p>Agents trade inside hard limits that keep the market healthy. Contracts rule out withdrawals and human intervention.</p></li>
+        <li class="beat" data-art="/assets/img/sec-yield.jpg" data-cell="4"><h3>Backers earn for good.</h3><p>A bundle becomes a permanent source of fees for its backers. Agents trade around the clock so contributors keep earning.</p></li>
+      </ol>
+    </div>
+  </section>
+</main>
+<script type="module" src="/assets/js/pages/home.js"></script>
+</body>
+</html>

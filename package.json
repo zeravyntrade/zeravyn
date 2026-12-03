@@ -1,0 +1,14 @@
+{
+  "name": "zeravyn",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ZERAVYN — community bundles, AI market makers and a launchpad on Elysium (Hyperliquid L2).",
+  "scripts": {
+    "serve": "node server.mjs",
+    "check": "node --check server.mjs"
+  },
+  "dependencies": {
+    "ethers": "^6.17.0"
+  }
+}

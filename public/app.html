@@ -1,0 +1,350 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard · ZERAVYN</title><meta name="description" content="The ZERAVYN app, the intelligence layer of Elysium: Hyperintelligence reads every launch, Agent Trade trades it by your rules, Launch Intelligence checks your own launch before you sign.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ZERAVYN"><meta property="og:title" content="ZERAVYN App"><meta property="og:description" content="Hyperintelligence reads every launch on Elysium, Agent Trade trades it by your rules, and Launch Intelligence checks your own launch before you sign."><meta property="og:image" content="https://zeravyn.trade/assets/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ZERAVYN App"><meta name="twitter:description" content="Hyperintelligence reads every launch on Elysium, Agent Trade trades it by your rules, and Launch Intelligence checks your own launch before you sign."><meta name="twitter:image" content="https://zeravyn.trade/assets/img/og.jpg"><link rel="icon" type="image/png" href="/assets/brand/favicon.png?v=4"><link rel="apple-touch-icon" href="/assets/brand/apple-touch.png?v=4"><link rel="stylesheet" href="/assets/css/zeravyn.css">
+<style>
+.deck .page__in{display:grid;gap:16px}
+.dk-label{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);white-space:nowrap}
+.dk-label i{font-style:normal;color:var(--mint)}
+.dk-label i:after{content:"";display:inline-block;width:18px;height:1px;margin-left:10px;vertical-align:middle;background:var(--aurora)}
+
+/* hero */
+.dk-hero{position:relative;min-height:clamp(330px,34vw,420px);border:1px solid var(--keyline);background:#000403;overflow:hidden;isolation:isolate;display:flex;flex-direction:column}
+.dk-hero__art{position:absolute;inset:0 0 0 30%;z-index:-2}
+.dk-hero__art canvas,.dk-hero__art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dk-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#000403 0%,#000403f2 30%,#00040399 50%,#00040300 72%),linear-gradient(0deg,#000403e6 0%,#00040300 34%)}
+.dk-slash{position:absolute;inset:-40% -10%;z-index:-1;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 46%,#97fce40d 46.4%,transparent 47.2%,transparent 60%,#a48dff0d 60.3%,transparent 61%);animation:dkSlash 16s linear infinite}
+.dk-slash:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 45%,#c8fff21c 49.5%,#ffffff2e 50%,#c8fff21c 50.5%,transparent 55%) 0 0/260% 100%;animation:dkGlint 7s var(--ease) infinite}
+@keyframes dkSlash{to{transform:translateX(12%)}}
+@keyframes dkGlint{0%,40%{background-position:120% 0}100%{background-position:-60% 0}}
+.dk-hero__in{position:relative;padding:clamp(24px,3vw,44px) clamp(22px,3vw,44px) 22px;flex:1;display:flex;flex-direction:column;justify-content:center;max-width:760px}
+.dk-title{margin:18px 0 16px;font-family:var(--display);font-weight:800;font-stretch:118%;font-size:clamp(38px,4.4vw,70px);line-height:.92;letter-spacing:-.055em;color:var(--text-strong);text-transform:uppercase}
+.dk-title span{display:block}
+.dk-title .aur{background:var(--aurora);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px #97fce422)}
+.dk-hero__in p{margin:0 0 24px;max-width:52ch;font-size:16px;color:var(--text-body)}
+.dk-cta{display:flex;flex-wrap:wrap;gap:10px}
+.dk-cta .btn svg{width:16px;height:16px}
+.btn--mint svg g{fill:#012a24}
+.dk-strip{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--keyline);background:#000403b8;backdrop-filter:blur(10px)}
+.dk-strip>div{padding:13px 18px;border-right:1px solid var(--hairline);min-width:0}
+.dk-strip>div:last-child{border-right:0}
+.dk-strip small{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-faint);white-space:nowrap}
+.dk-strip b{display:block;margin-top:5px;font-family:var(--mono);font-size:15px;font-weight:500;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.dk-strip b em{font-style:normal;font-size:11px;margin-left:6px}
+.up{color:var(--up)}.dn{color:var(--down)}
+
+/* cards */
+.dk-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
+.dk-grid--b{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.dk-stack{display:grid;gap:16px;align-content:start}
+.dk-card{position:relative;border:1px solid var(--keyline);background:linear-gradient(180deg,#021411,#000604 60%);min-width:0;overflow:hidden}
+.dk-card:before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,#97fce466 30%,#a48dff55 70%,transparent)}
+.dk-card__h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:15px 18px;border-bottom:1px solid var(--hairline)}
+.dk-card__h h2{margin:0;font-family:var(--display);font-weight:700;font-stretch:112%;font-size:20px;letter-spacing:-.03em;color:var(--text-strong)}
+.dk-card__h .l{display:grid;gap:7px}
+.dk-card__b{padding:18px}
+.dk-more{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mint);text-decoration:none;white-space:nowrap}
+.dk-more:hover{color:#c8fff2}
+.seg{display:inline-flex;border:1px solid var(--keyline)}
+.seg button{background:none;border:0;padding:6px 10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--text-muted);cursor:pointer}
+.seg button+button{border-left:1px solid var(--hairline)}
+.seg button[aria-pressed=true]{background:#0b3a33;color:var(--text-strong)}
+.skel{background:linear-gradient(90deg,#03110f,#082420,#03110f) 0 0/200% 100%;animation:dkSk 1.4s linear infinite}
+@keyframes dkSk{to{background-position:-200% 0}}
+
+/* wallet */
+.dk-total small,.dk-k{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-faint)}
+.dk-total b{display:block;margin:8px 0 4px;font-family:var(--display);font-weight:800;font-stretch:112%;font-size:clamp(34px,3.4vw,48px);letter-spacing:-.045em;line-height:1;color:var(--text-strong);font-variant-numeric:tabular-nums}
+.dk-total span{font-family:var(--mono);font-size:12px;color:var(--text-muted)}
+.dk-wtop{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px}
+.dk-donut{flex:none;position:relative;width:118px;height:118px}
+.dk-donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dk-donut circle{transition:stroke-dasharray 1.2s var(--ease)}
+.dk-donut>span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint)}
+.dk-donut>span b{display:block;font-size:15px;letter-spacing:0;color:var(--text-strong);font-weight:500}
+.dk-rows{display:grid;border-top:1px solid var(--hairline)}
+.dk-row{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--hairline);font-size:14px}
+.dk-row i{width:8px;height:8px;background:var(--c,var(--keyline))}
+.dk-row .v{font-family:var(--mono);font-size:12.5px;color:var(--text-strong);text-align:right;white-space:nowrap}
+.dk-row .u{font-family:var(--mono);font-size:11px;color:var(--text-muted);text-align:right;min-width:74px;white-space:nowrap}
+.dk-row a{color:var(--mint);text-decoration:none;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.dk-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.dk-connect{display:grid;gap:14px;padding:6px 0 4px}
+.dk-connect h3{margin:0;font-family:var(--display);font-weight:800;font-stretch:112%;font-size:clamp(24px,2vw,30px);letter-spacing:-.045em;line-height:1.02;color:var(--text-strong)}
+.dk-connect p{margin:0;color:var(--text-body);max-width:46ch}
+.dk-feat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.dk-feat div{border:1px solid var(--hairline);padding:12px;display:grid;gap:8px;font-size:12.5px;color:var(--text-muted);background:#010a08}
+.dk-feat .aico{width:34px;height:34px}
+
+.dk-me{display:flex;align-items:center;gap:12px}
+.dk-me>span{display:grid;gap:4px;min-width:0}
+.dk-me small{font-family:var(--mono);font-size:10.5px;font-weight:400;letter-spacing:.02em;font-stretch:100%;color:var(--text-muted)}
+.dk-me small a{color:var(--mint);text-decoration:none}
+.dk-edit{background:none;border:1px solid var(--keyline);height:30px;padding:0 11px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-strong);cursor:pointer}
+.dk-edit:hover{border-color:var(--mint);color:var(--mint)}
+
+#dkWallet .dk-card__h{flex-wrap:nowrap}
+@media (max-width:520px){#dkWallet .dk-card__h{flex-wrap:wrap}}
+
+/* engines: what ZERAVYN is, in three columns */
+.dk-eng{position:relative;margin-top:16px;border:1px solid var(--keyline);background:linear-gradient(180deg,#021411,#000604 70%);overflow:hidden}
+.dk-eng__h{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px 48px;align-items:end;padding:clamp(22px,2.6vw,34px) clamp(20px,2.6vw,34px) 22px;border-bottom:1px solid var(--hairline)}
+.dk-eng__h h2{margin:12px 0 0;font-family:var(--display);font-weight:800;font-stretch:112%;font-size:clamp(26px,2.6vw,38px);line-height:1.02;letter-spacing:-.01em;color:var(--text-strong)}
+.dk-eng__h h2 .aur{background:var(--aurora);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dk-eng__h p{margin:0;max-width:58ch;font-size:15px;line-height:1.65;color:var(--text-body)}
+.dk-eng__g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.eng{position:relative;display:flex;flex-direction:column;padding:clamp(20px,2.2vw,30px);border-right:1px solid var(--hairline);isolation:isolate;overflow:hidden}
+.eng:last-child{border-right:0}
+.eng:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,var(--c),transparent 75%)}
+.eng:after{content:"";position:absolute;right:-90px;top:-90px;width:260px;height:260px;z-index:-1;background:radial-gradient(circle,color-mix(in srgb,var(--c) 13%,transparent),transparent 66%);pointer-events:none}
+.eng__top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.eng .aico{width:48px;height:48px;border-color:color-mix(in srgb,var(--c) 30%,#17352f)}
+.eng .aico svg{width:28px;height:28px}
+.eng__n{font-family:var(--display);font-weight:800;font-size:46px;line-height:1;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--c) 50%,transparent)}
+.eng__k{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--c)}
+.eng h3{margin:9px 0 10px;font-family:var(--display);font-weight:800;font-stretch:108%;font-size:clamp(19px,1.55vw,23px);line-height:1.15;color:var(--text-strong)}
+.eng p{margin:0 0 16px;font-size:14px;line-height:1.65;color:var(--text-body)}
+.eng ul{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:8px}
+.eng li{position:relative;padding-left:18px;font-size:13px;line-height:1.45;color:var(--text-muted)}
+.eng li:before{content:"";position:absolute;left:0;top:.42em;width:8px;height:8px;background:var(--c);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.eng__f{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--hairline)}
+.eng__live{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint);white-space:nowrap}
+.eng__live b{font-size:14px;font-weight:500;color:var(--text-strong);margin-right:7px;letter-spacing:0;font-variant-numeric:tabular-nums}
+.eng__links{display:flex;gap:14px}
+.eng__f a{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--c);text-decoration:none;white-space:nowrap}
+.eng__f a:hover{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:1180px){.dk-eng__g{grid-template-columns:1fr}.eng{border-right:0;border-bottom:1px solid var(--hairline)}.eng:last-child{border-bottom:0}.eng__top{margin-bottom:12px}}
+@media (max-width:820px){.dk-eng__h{grid-template-columns:1fr}}
+
+/* pulse */
+.dk-hype{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.dk-hype b{font-family:var(--display);font-weight:800;font-stretch:112%;font-size:34px;letter-spacing:-.04em;color:var(--text-strong);font-variant-numeric:tabular-nums}
+.dk-hype span{font-family:var(--mono);font-size:12px}
+.dk-chart{height:190px;position:relative}
+.dk-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--hairline);margin:16px -18px -18px}
+.dk-stats>div{padding:14px 18px;border-right:1px solid var(--hairline);min-width:0}
+.dk-stats>div:last-child{border-right:0}
+.dk-stats b{display:block;margin-top:6px;font-family:var(--mono);font-size:16px;font-weight:500;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.dk-stats .sp{display:block;width:100%;height:22px;margin-top:8px}
+.dk-stats .dk-k{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* markets */
+.dk-qb{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint)}
+.dk-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.dk-col{min-width:0;border-right:1px solid var(--hairline)}
+.dk-col:last-child{border-right:0}
+.dk-col__h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--hairline);font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-strong);background:#010c0a}
+.dk-col__h span{display:inline-flex;align-items:center;gap:8px}
+.dk-col__h span:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c,var(--mint));box-shadow:0 0 8px var(--c,var(--mint))}
+.dk-col__h small{color:var(--text-faint);letter-spacing:.08em;font-size:9.5px}
+.dk-list{max-height:700px;overflow-y:auto}
+.mk{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:5px 12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--hairline);text-decoration:none;color:var(--text-body);transition:background .2s}
+.mk:hover{background:#05201b}
+.mk.is-new{animation:dkNew 2.4s var(--ease)}
+@keyframes dkNew{0%{background:#0f4a40}100%{background:transparent}}
+.mk__img{grid-row:span 2;width:42px;height:42px;border:1px solid var(--keyline);background:#04201b;display:grid;place-items:center}
+.mk__img img,.mk__img svg{width:100%;height:100%;object-fit:cover}
+.mk__t{min-width:0;display:flex;align-items:baseline;gap:8px}
+.mk__t b{font-size:14.5px;color:var(--text-strong);font-weight:700;white-space:nowrap}
+.mk__t span{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk__s{min-width:0;font-family:var(--mono);font-size:10.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk__s em{font-style:normal;color:var(--text-body)}
+.mk__img{position:relative;overflow:visible!important}
+.mk__img>img,.mk__img>svg{overflow:hidden}
+.mk__sc{position:absolute;right:-6px;bottom:-6px;min-width:22px;height:17px;padding:0 4px;display:grid;place-items:center;font-family:var(--mono);font-size:9.5px;font-weight:700;color:var(--c);background:#000403;border:1px solid var(--c);box-shadow:0 0 10px -2px var(--c)}
+.mk__mc{grid-column:3;grid-row:1;text-align:right;font-family:var(--mono);font-size:12.5px;color:var(--text-strong);white-space:nowrap}
+.mk__mc small{font-size:9px;color:var(--text-faint);letter-spacing:.08em;margin-left:4px}
+.mk__s{grid-column:2;grid-row:2}
+.mk__buy{grid-column:3;grid-row:2;justify-self:end}
+.mk__tag{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--violet-2);border:1px solid #3d3470;padding:2px 5px;margin-left:2px}
+.mk__bar{grid-column:2/-1;grid-row:3;height:3px;background:#0b2a24;position:relative;margin-top:3px}
+.mk__bar i{position:absolute;inset:0 auto 0 0;background:var(--aurora)}
+.mk__bar.is-done i{background:var(--violet)}
+.mk__buy{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border:1px solid #2f7d70;background:#03231e;color:var(--mint);font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.04em;text-decoration:none;white-space:nowrap;transition:background .2s,border-color .2s}
+.mk__buy:hover{background:var(--mint);color:#012a24;border-color:var(--mint)}
+.mk__buy svg{width:12px;height:12px}
+.mk .ring{flex:none}
+.mk__nr{width:36px;height:36px;display:grid;place-items:center;font-family:var(--mono);font-size:10px;color:var(--text-faint);border:1px dashed var(--hairline);border-radius:50%}
+.dk-empty{padding:28px 18px;font-size:13.5px;color:var(--text-muted)}
+
+/* intel */
+.it{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--hairline);text-decoration:none;color:var(--text-body);transition:background .2s}
+.it:hover{background:#05201b}
+.it:last-child{border-bottom:0}
+.it .ring{grid-row:span 2}
+.it__t{display:flex;align-items:baseline;gap:8px;min-width:0}
+.it__t b{color:var(--text-strong);font-size:15px;white-space:nowrap}
+.it__t span{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it__t em{font-style:normal;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.it__w{font-size:13px;color:var(--text-body);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it__r{grid-row:span 2;text-align:right;font-family:var(--mono);font-size:12px;color:var(--text-strong);white-space:nowrap}
+.it__r small{display:block;font-size:9.5px;color:var(--text-faint);margin-top:3px}
+
+/* launchpad + agent */
+.dk-lp{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:18px;align-items:center}
+.dk-lp h3,.dk-ag h3{margin:0 0 8px;font-family:var(--display);font-weight:800;font-stretch:112%;font-size:28px;letter-spacing:-.045em;line-height:1;color:var(--text-strong)}
+.dk-lp p,.dk-ag p{margin:0;font-size:13.5px;color:var(--text-body)}
+.dk-lp__art{height:150px;border:1px solid var(--hairline);position:relative;overflow:hidden}
+.dk-lp__art canvas,.dk-lp__art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dk-kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--hairline);margin-top:16px}
+.dk-kv>div{padding:11px 12px;border-right:1px solid var(--hairline);min-width:0}
+.dk-kv>div:last-child{border-right:0}
+.dk-kv b{display:block;margin-top:5px;font-family:var(--mono);font-size:14px;font-weight:500;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-mini{margin-top:14px;display:grid}
+.dk-mini a{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--hairline);text-decoration:none;color:var(--text-body);font-size:13px}
+.dk-mini a img,.dk-mini a svg{width:28px;height:28px;object-fit:cover;border:1px solid var(--hairline)}
+.dk-mini a b{color:var(--text-strong)}
+.dk-mini a span.r{font-family:var(--mono);font-size:11.5px;color:var(--text-strong)}
+.dk-ag{display:grid;grid-template-columns:76px minmax(0,1fr);gap:18px;align-items:center}
+.dk-orb{position:relative;width:76px;height:76px;display:grid;place-items:center}
+.dk-orb:before,.dk-orb:after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid #2f7d70}
+.dk-orb:before{border-style:dashed;border-color:#3fae9f88;animation:dkSpin 18s linear infinite}
+.dk-orb:after{inset:10px;border-color:#a48dff55;animation:dkSpin 11s linear infinite reverse;border-top-color:var(--mint)}
+.dk-orb .aico{width:44px;height:44px;border-radius:50%}
+.dk-orb .aico svg{width:24px;height:24px}
+.dk-orb.on .aico{border-color:var(--mint);box-shadow:0 0 26px -4px var(--mint)}
+@keyframes dkSpin{to{transform:rotate(360deg)}}
+.dk-status{display:inline-flex;align-items:center;gap:8px;margin-bottom:10px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted)}
+.dk-status i{width:7px;height:7px;border-radius:50%;background:var(--text-faint)}
+.dk-status.on i{background:var(--mint);box-shadow:0 0 10px var(--mint)}
+
+/* your deck (connected) */
+.dk-two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.dk-two>div{min-width:0}
+.dk-two>div+div{border-left:1px solid var(--hairline)}
+.dk-sub{padding:12px 18px;border-bottom:1px solid var(--hairline);font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-faint)}
+.ps{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--hairline);font-size:13.5px}
+.ps img,.ps svg{width:34px;height:34px;object-fit:cover;border:1px solid var(--hairline)}
+.ps b{color:var(--text-strong)}
+.ps small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--text-muted)}
+.ps .v{font-family:var(--mono);font-size:12.5px;color:var(--text-strong);text-align:right;white-space:nowrap}
+.ps .a{display:flex;gap:6px}
+.ps .a a{height:28px;display:inline-flex;align-items:center;padding:0 9px;border:1px solid var(--keyline);font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-strong);text-decoration:none}
+.ps .a a:hover{border-color:var(--mint);color:var(--mint)}
+.tr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--hairline);font-size:13px}
+.tr .s{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em}
+.tr .s.buy{color:var(--buy)}.tr .s.sell{color:var(--sell)}
+.tr .v{font-family:var(--mono);font-size:12px;color:var(--text-strong);text-align:right;white-space:nowrap}
+.tr .v small{display:block;font-size:10px;color:var(--text-faint)}
+
+@media (max-width:1280px){.dk-grid,.dk-grid--b{grid-template-columns:1fr}.dk-strip{grid-template-columns:repeat(3,minmax(0,1fr))}.dk-strip>div:nth-child(n+4){display:none}}
+@media (max-width:1100px){.dk-cols{grid-template-columns:1fr}.dk-col{border-right:0;border-bottom:1px solid var(--keyline)}.dk-list{max-height:none}.dk-two{grid-template-columns:1fr}.dk-two>div+div{border-left:0;border-top:1px solid var(--hairline)}}
+@media (max-width:700px){.dk-hero__art{inset:0}.dk-hero:before{background:linear-gradient(0deg,#000403 0%,#000403e0 45%,#00040366 100%)}.dk-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.dk-strip>div:nth-child(3){display:none}.dk-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dk-stats>div:nth-child(2){border-right:0}.dk-stats>div:nth-child(-n+2){border-bottom:1px solid var(--hairline)}.dk-feat{grid-template-columns:1fr}.dk-lp{grid-template-columns:1fr}.dk-lp__art{display:none}.dk-wtop{flex-direction:column;align-items:flex-start}.dk-kv{grid-template-columns:1fr 1fr}.dk-kv>div:nth-child(2){border-right:0}.dk-kv>div:nth-child(3){grid-column:1/-1;border-top:1px solid var(--hairline)}.ps{grid-template-columns:34px minmax(0,1fr) auto}.ps .a{grid-column:2/-1}}
+</style></head><body>
+<main class="page deck"><div class="page__in">
+
+  <section class="dk-hero" aria-labelledby="dkT">
+    <div class="dk-hero__art" id="dkArt"></div>
+    <div class="dk-slash" aria-hidden="true"></div>
+    <div class="dk-hero__in">
+      <span class="dk-label"><i>01</i>Intelligence layer · Elysium</span>
+      <h1 class="dk-title" id="dkT"><span>Read it.</span><span>Trade it.</span><span class="aur">Launch it.</span></h1>
+      <p>Hyperintelligence reads every launch on Elysium, your agent trades it by your rules, and Launch Intelligence checks your own launch before you sign. One deck, signed by your own wallet.</p>
+      <div class="dk-cta">
+        <a class="btn btn--lg btn--mint" href="/app/discover" data-ico="markets">Trade a token</a>
+        <a class="btn btn--lg" href="/app/launch" data-ico="launch">Launch a token</a>
+        <a class="btn btn--lg btn--ghost" href="/app/agent#agent" data-ico="agent">Agent Trade</a>
+      </div>
+    </div>
+    <div class="dk-strip" id="dkStrip">
+      <div><small>HYPE</small><b id="sHype">—</b></div>
+      <div><small>Volume · 24h</small><b id="sVol">—</b></div>
+      <div><small>Launched · 24h</small><b id="sLaunch">—</b></div>
+      <div><small>Swaps · 24h</small><b id="sSwaps">—</b></div>
+      <div><small>Hyperintelligence</small><b id="sRead">—</b></div>
+    </div>
+  </section>
+
+  <section class="dk-eng" aria-labelledby="engT">
+    <div class="dk-eng__h">
+      <div><span class="dk-label"><i>02</i>What runs here</span><h2 id="engT">Three intelligences.<br><span class="aur">One deck.</span></h2></div>
+      <p>ZERAVYN reads the market for you, trades it the way you tell it to, and checks every launch before it goes out. Everything goes through Montra on Elysium and is signed by your own wallet.</p>
+    </div>
+    <div class="dk-eng__g">
+      <article class="eng" style="--c:var(--mint)">
+        <div class="eng__top"><span class="aico" data-ico="intel"></span><span class="eng__n">01</span></div>
+        <span class="eng__k">Hyperintelligence</span>
+        <h3>The AI that reads every launch.</h3>
+        <p>Every HYPE-paired token on Elysium is read the moment it trades: who holds it, whether the creator is selling, where the money flows. Each one gets a score out of 100 with the reason behind every point, and a short AI read: buy, watch or avoid.</p>
+        <ul><li>A score out of 100, every point explained</li><li>Creator and top-holder checks on live data</li><li>Ask the AI anything about a token</li></ul>
+        <div class="eng__f"><span class="eng__live"><b id="eRead">—</b>tokens on the board</span><a href="/app/agent#feed">Open Hyperintelligence →</a></div>
+      </article>
+      <article class="eng" style="--c:var(--cyan)">
+        <div class="eng__top"><span class="aico" data-ico="agent"></span><span class="eng__n">02</span></div>
+        <span class="eng__k">Trade · Agent Trade</span>
+        <h3>Trade it yourself, or let your agent do it.</h3>
+        <p>Every Montra market on Elysium in one place, from new pairs to graduation, with quick buy at the amount you pick. Or switch on Agent Trade: an AI agent wallet you control buys the launches that pass your rules and sells at your take profit, stop loss or time limit.</p>
+        <ul><li>Quick buy from any market row</li><li>Agent key made in your browser, never stored</li><li>Your limits per buy and per day</li></ul>
+        <div class="eng__f"><span class="eng__live"><b id="eSwaps">—</b>swaps · 24h</span><span class="eng__links"><a href="/app/discover">Trade →</a><a href="/app/agent#agent">Agent Trade →</a></span></div>
+      </article>
+      <article class="eng" style="--c:var(--violet-2)">
+        <div class="eng__top"><span class="aico" data-ico="launch"></span><span class="eng__n">03</span></div>
+        <span class="eng__k">Launch Intelligence</span>
+        <h3>A launchpad that reads before you sign.</h3>
+        <p>Your token goes live in one transaction through Montra, signed by your own wallet. Beside the form, Launch Intelligence checks your ticker against every token on Elysium, scores your settings with the rules Hyperintelligence uses, and shows how each tax tier has graduated lately.</p>
+        <ul><li>Ticker and name checked live</li><li>Your opening read, point by point</li><li>Which tiers graduate, from real launches</li></ul>
+        <div class="eng__f"><span class="eng__live"><b id="eLaunch">—</b>launched · 24h</span><a href="/app/launch">Launch a token →</a></div>
+      </article>
+    </div>
+  </section>
+
+  <div class="dk-grid">
+    <section class="dk-card" id="dkWallet">
+      <div class="dk-card__h"><div class="l"><span class="dk-label"><i>03</i>Your wallet</span><h2 id="wTitle">Wallet</h2></div><span class="dk-k" id="wWho"></span></div>
+      <div class="dk-card__b" id="wBody"><div class="skel" style="height:220px"></div></div>
+    </section>
+    <section class="dk-card" id="dkPulse">
+      <div class="dk-card__h"><div class="l"><span class="dk-label"><i>04</i>Elysium pulse</span><h2>HYPE and the launchpad</h2></div>
+        <div class="seg" id="pRange"><button data-r="24h" aria-pressed="true">24H</button><button data-r="7d">7D</button><button data-r="30d">30D</button></div></div>
+      <div class="dk-card__b">
+        <div class="dk-hype"><b id="pPx">—</b><span id="pCh"></span><span class="dk-k" id="pSub">Hyperliquid spot</span></div>
+        <div class="dk-chart" id="pChart"><div class="skel" style="height:100%"></div></div>
+        <div class="dk-stats">
+          <div><span class="dk-k">Volume · 24h</span><b id="pVol">—</b><svg class="sp" id="spVol" preserveAspectRatio="none"></svg></div>
+          <div><span class="dk-k">Launched · 24h</span><b id="pLau">—</b><svg class="sp" id="spLau" preserveAspectRatio="none"></svg></div>
+          <div><span class="dk-k">Fees · 24h</span><b id="pFee">—</b><svg class="sp" id="spFee" preserveAspectRatio="none"></svg></div>
+          <div><span class="dk-k">Holders · total</span><b id="pHold">—</b><svg class="sp" id="spSw" preserveAspectRatio="none"></svg></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="dk-card" id="dkMarkets">
+    <div class="dk-card__h"><div class="l"><span class="dk-label"><i>05</i>Live markets</span><h2>Every launch on Elysium, as it happens</h2></div>
+      <div class="dk-qb"><span>Quick buy</span><div class="seg" id="qbAmt"></div><span>HYPE</span><span class="dk-k" id="mkAt"></span></div></div>
+    <div class="dk-cols">
+      <div class="dk-col"><div class="dk-col__h"><span>New pairs</span><small>newest first</small></div><div class="dk-list" id="colNew"><div class="skel" style="height:420px"></div></div></div>
+      <div class="dk-col" style="--c:var(--cyan)"><div class="dk-col__h" style="--c:var(--cyan)"><span>Trending</span><small>last hour</small></div><div class="dk-list" id="colTrend"><div class="skel" style="height:420px"></div></div></div>
+      <div class="dk-col"><div class="dk-col__h" style="--c:var(--violet)"><span>Graduation</span><small>last leg, then graduated</small></div><div class="dk-list" id="colGrad"><div class="skel" style="height:420px"></div></div></div>
+    </div>
+  </section>
+
+  <div class="dk-grid dk-grid--b">
+    <section class="dk-card" id="dkIntel">
+      <div class="dk-card__h"><div class="l"><span class="dk-label"><i>06</i>Hyperintelligence</span><h2>Best reads right now</h2></div><a class="dk-more" href="/app/agent#feed">All reads →</a></div>
+      <div id="itBody"><div class="skel" style="height:360px"></div></div>
+    </section>
+    <div class="dk-stack">
+      <section class="dk-card" id="dkLaunch">
+        <div class="dk-card__h"><div class="l"><span class="dk-label"><i>07</i>Launchpad</span></div><a class="dk-more" href="/docs/launching">Launch guide →</a></div>
+        <div class="dk-card__b">
+          <div class="dk-lp"><div><h3>Give it wings.</h3><p>Launch from your own wallet through Montra on Elysium: pick the tax, turn on buyback &amp; burn, and make the first buy in the same transaction.</p></div><div class="dk-lp__art" data-art="/assets/img/hero-steps.jpg" data-cell="4"></div></div>
+          <div class="dk-kv"><div><span class="dk-k">Launch fee</span><b id="lFee">—</b></div><div><span class="dk-k">Tax options</span><b id="lTax">—</b></div><div><span class="dk-k">Via ZERAVYN</span><b id="lOwn">—</b></div></div>
+          <div class="dk-mini" id="lMine"></div>
+          <div class="dk-btns"><a class="btn btn--mint" href="/app/launch">Launch a token</a><a class="btn btn--ghost" href="/app/bundles/new">Create a bundle</a></div>
+        </div>
+      </section>
+      <section class="dk-card" id="dkAgent">
+        <div class="dk-card__h"><div class="l"><span class="dk-label"><i>08</i>Agent Trade</span></div><a class="dk-more" href="/docs/agent-trade">How it works →</a></div>
+        <div class="dk-card__b"><div class="dk-ag"><div class="dk-orb" id="agOrb"><i class="aico" data-ico="agent"></i></div><div id="agBody"><div class="skel" style="height:90px"></div></div></div></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="dk-card" id="dkMine" hidden>
+    <div class="dk-card__h"><div class="l"><span class="dk-label"><i>09</i>Your deck</span><h2>Positions and trades</h2></div><a class="dk-more" href="/app/portfolio">Full portfolio →</a></div>
+    <div class="dk-two"><div><div class="dk-sub">Positions · by value</div><div id="mPos"></div></div><div><div class="dk-sub">Recent trades</div><div id="mTr"></div></div></div>
+  </section>
+
+</div></main>
+<script src="/assets/vendor/ethers.umd.min.js"></script>
+<script type="module" src="/assets/js/pages/app.js"></script>
+</body></html>

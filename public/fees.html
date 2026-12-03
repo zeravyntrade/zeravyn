@@ -1,0 +1,134 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>$ZERAV fees · ZERAVYN</title><meta name="description" content="Where every $ZERAV fee goes, live from Elysium: 40% operations, 40% promotion, 15% to holders worth $25+, 5% buyback and burn every hour, fixed by contract.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ZERAVYN"><meta property="og:title" content="$ZERAV fees · ZERAVYN"><meta property="og:description" content="Where every $ZERAV fee goes, live from Elysium: 15% to holders worth $25+, 5% buyback and burn every hour, fixed by contract."><meta property="og:image" content="https://zeravyn.trade/assets/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="$ZERAV fees · ZERAVYN"><meta name="twitter:description" content="Where every $ZERAV fee goes, live from Elysium: 15% to holders worth $25+, 5% buyback and burn every hour, fixed by contract."><meta name="twitter:image" content="https://zeravyn.trade/assets/img/og.jpg">
+<link rel="icon" type="image/png" href="/assets/brand/favicon.png?v=4"><link rel="apple-touch-icon" href="/assets/brand/apple-touch.png?v=4">
+<link rel="preload" href="/assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/zeravyn.css">
+<style>
+[hidden]{display:none!important}
+.fz-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:end;margin-bottom:clamp(20px,3vw,34px)}
+.fz-head h1{font-family:var(--display);font-weight:800;font-stretch:118%;font-size:clamp(38px,6vw,84px);line-height:.93;letter-spacing:-.045em;color:var(--text-strong);margin:12px 0 0}
+.fz-head h1 em{font-style:normal;background:linear-gradient(90deg,var(--mint),#7fe0ff 55%,#a48dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fz-head p{font-size:15.5px;line-height:1.6;color:var(--text-body);margin:0}
+@media (max-width:900px){.fz-head{grid-template-columns:1fr;align-items:start}}
+.fz-state{display:inline-flex;align-items:center;gap:10px;margin-top:16px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);border:1px solid var(--keyline);padding:8px 12px}
+.fz-state i{width:7px;height:7px;border-radius:50%;background:var(--amber,#ffc46b);box-shadow:0 0 10px currentColor}
+.fz-state.live i{background:var(--mint);box-shadow:0 0 10px var(--mint)}
+/* the wing diagram */
+.wings{position:relative;max-width:1180px;margin:0 auto clamp(30px,5vw,60px);aspect-ratio:1180/660}
+.wings svg{position:absolute;left:50%;top:50%;width:62%;transform:translate(-50%,-50%);overflow:visible}
+.wings .silhouette{fill:url(#wingFill)}
+.wings .glow{fill:none;stroke:var(--mint);stroke-width:1.1;opacity:.2}
+.wings .lane{fill:none;stroke-width:1.2;stroke-dasharray:3 7;animation:lane 1.4s linear infinite;opacity:.55}
+@keyframes lane{to{stroke-dashoffset:-20}}
+.wings .eye-ring{fill:none;stroke:var(--mint);stroke-width:1.4;transform-origin:205px 140px;animation:ring 2.4s ease-out infinite}
+@keyframes ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+.wings .silhouette-g{transform-origin:205px 140px;animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+.call{position:absolute;width:min(250px,22%);font-size:12.5px;line-height:1.45;color:var(--text-body)}
+.call b{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px}
+.call strong{display:block;font-family:var(--display);font-weight:800;font-stretch:112%;font-size:clamp(26px,3vw,40px);letter-spacing:-.03em;line-height:1;color:var(--text-strong)}
+.call small{display:block;font-family:var(--mono);font-size:11px;color:var(--text-muted);margin-top:6px}
+.call em{display:block;font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--mint);margin-top:8px}
+.call.r{text-align:right}
+.call .tag{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;padding:3px 6px;border:1px solid var(--keyline);margin-top:8px;color:var(--text-muted)}
+.call .tag.lock{color:var(--mint);border-color:#1e5c50}
+.c-hold{left:0;top:2%}.c-burn{right:0;top:2%}.c-ops{left:0;top:38%}.c-promo{right:0;top:38%}.c-montra{left:0;bottom:0}.c-trade{right:0;bottom:0}
+.c-eye{position:absolute;left:50%;bottom:0;transform:translateX(-50%);text-align:center;width:220px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted)}
+.c-eye strong{display:block;font-family:var(--display);font-size:22px;letter-spacing:-.02em;text-transform:none;color:var(--text-strong);margin-bottom:4px}
+@media (max-width:900px){.wings{aspect-ratio:auto;padding-top:0}.wings svg{position:relative;left:auto;top:auto;transform:none;width:100%;display:block;margin:10px auto 20px}.call,.c-eye{position:static;width:auto;transform:none;text-align:left!important;padding:14px 0;border-top:1px solid var(--hairline)}.wing-calls{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.c-eye{grid-column:1/-1}}
+@media (max-width:520px){.wing-calls{grid-template-columns:1fr}}
+/* live cards */
+.fz-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--keyline);margin-bottom:clamp(40px,6vw,70px)}
+.fz-card{padding:20px;border-right:1px solid var(--keyline);background:#000403;min-width:0;display:flex;flex-direction:column;gap:10px}
+.fz-card:last-child{border-right:0}
+.fz-card h3{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted);margin:0;font-weight:500}
+.fz-card .big{font-family:var(--display);font-weight:800;font-stretch:112%;font-size:clamp(22px,2.4vw,30px);letter-spacing:-.03em;color:var(--text-strong);line-height:1.05}
+.fz-card dl{margin:0;display:grid;gap:6px}
+.fz-card dl div{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--text-body)}
+.fz-card dt{color:var(--text-muted)}.fz-card dd{margin:0;font-family:var(--mono);font-size:12px;color:var(--text-strong);text-align:right;overflow-wrap:anywhere}
+.fz-card .addr{font-family:var(--mono);font-size:11px;color:var(--text-muted);overflow-wrap:anywhere}
+.fz-card .note{font-size:12px;line-height:1.5;color:var(--text-muted);margin-top:auto}
+@media (max-width:1100px){.fz-grid{grid-template-columns:1fr 1fr}.fz-card:nth-child(2){border-right:0}.fz-card:nth-child(-n+2){border-bottom:1px solid var(--keyline)}}
+@media (max-width:560px){.fz-grid{grid-template-columns:1fr}.fz-card{border-right:0;border-bottom:1px solid var(--keyline)}}
+.fz-sec{margin-bottom:clamp(44px,6vw,80px)}
+.fz-sec__h{display:flex;justify-content:space-between;gap:16px;align-items:baseline;border-bottom:1px solid var(--keyline);padding-bottom:12px;margin-bottom:22px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-muted)}
+.fz-sec__h b{color:var(--text-strong);font-weight:700}
+.fz-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px}
+@media (max-width:900px){.fz-two{grid-template-columns:1fr}}
+.box{border:1px solid var(--keyline);background:#000403;padding:20px}
+.box h3{font-family:var(--display);font-size:19px;letter-spacing:-.02em;color:var(--text-strong);margin:0 0 8px}
+.box p{font-size:13.5px;line-height:1.6;color:var(--text-body);margin:0 0 14px}
+.lookup{display:flex;gap:8px}
+.lookup input{flex:1;min-width:0;background:#000;border:1px solid var(--keyline);color:var(--text-strong);font-family:var(--mono);font-size:12.5px;padding:11px 12px}
+.res{margin-top:14px;font-size:13px;color:var(--text-body)}
+.res dl{display:grid;gap:7px;margin:0}.res dl div{display:flex;justify-content:space-between;gap:10px}.res dt{color:var(--text-muted)}.res dd{margin:0;font-family:var(--mono);font-size:12px;color:var(--text-strong);text-align:right}
+.log{border:1px solid var(--keyline)}
+.log-row{display:grid;grid-template-columns:120px 150px minmax(0,1fr) minmax(0,190px);gap:14px;padding:12px 16px;border-bottom:1px solid var(--hairline);font-size:13px;color:var(--text-body);align-items:center}
+.log-row:last-child{border-bottom:0}
+.log-row small{font-family:var(--mono);font-size:11px;color:var(--text-muted)}
+.log-row .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mint)}
+.log-row code{font-family:var(--mono);font-size:11px;color:var(--text-muted);overflow-wrap:anywhere}
+@media (max-width:760px){.log-row{grid-template-columns:1fr 1fr}.log-row code{grid-column:1/-1}}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--keyline)}
+.rules div{padding:18px 20px;border-bottom:1px solid var(--hairline);border-right:1px solid var(--hairline);font-size:13.5px;line-height:1.6;color:var(--text-body)}
+.rules div b{display:block;color:var(--text-strong);font-weight:600;margin-bottom:4px}
+.rules code{font-family:var(--mono);font-size:11.5px;color:var(--text-strong);overflow-wrap:anywhere}
+@media (max-width:760px){.rules{grid-template-columns:1fr}}
+</style></head><body>
+<main class="page"><div class="page__in">
+  <header class="fz-head">
+    <div>
+      <p class="kick">$ZERAV fees</p>
+      <h1>Every fee,<br><em>split in the open.</em></h1>
+    </div>
+    <div>
+      <p>Every $ZERAV buy and sell pays 3%. Montra keeps 0.4%. The 2.6% creator fee is divided by Montra's own split contract, fixed at launch so nobody can change it, and two ZERAVYN contracts burn $ZERAV and pay holders every hour. Every number here is read live from Elysium.</p>
+      <div class="fz-state" id="state"><i></i><span>Reading the contracts…</span></div>
+    </div>
+  </header>
+
+  <section class="wings" id="wings" aria-label="How the fee is split">
+    <svg id="wingSvg" viewBox="-20 -20 450 330" role="img" aria-label="The ZERAVYN mark: the fee flows from the eye to each wing"></svg>
+    <div class="wing-calls">
+      <div class="call c-hold"><b>Holders worth $25+</b><strong>15%</strong><small>0.39% of every trade · in HYPE, every hour</small><span class="tag lock">contract · no withdrawal</span><em id="vHold">…</em></div>
+      <div class="call c-burn r"><b>Buyback and burn</b><strong>5%</strong><small>0.13% of every trade · every hour</small><span class="tag lock">contract · no withdrawal</span><em id="vBurn">…</em></div>
+      <div class="call c-ops"><b>Operations and team</b><strong>40%</strong><small>1.04% of every trade · salaries, running costs</small><span class="tag">team wallet</span><em id="vOps">…</em></div>
+      <div class="call c-promo r"><b>Promotion</b><strong>40%</strong><small>1.04% of every trade · listings, DEX, marketing</small><span class="tag">team wallet</span><em id="vPromo">…</em></div>
+      <div class="call c-montra"><b>Montra</b><strong>0.4%</strong><small>of every trade · the launchpad's protocol share</small></div>
+      <div class="call c-trade r"><b>Every trade</b><strong>3%</strong><small>on each buy and sell of $ZERAV</small><em id="vIn">…</em></div>
+      <div class="c-eye"><strong>2.6% creator fee</strong>split by Montra's contract</div>
+    </div>
+  </section>
+
+  <div class="fz-grid" id="cards"></div>
+
+  <section class="fz-sec">
+    <div class="fz-sec__h"><span><b>01</b> / Your share</span><span>holders worth $25+</span></div>
+    <div class="fz-two">
+      <div class="box">
+        <h3>Check a wallet</h3>
+        <p>Every hour, the holder contract pays HYPE to wallets worth at least $25 of $ZERAV at that check and the one before, in proportion to their balance. Paste any address to see its balance, whether it qualifies now and what it has received.</p>
+        <div class="lookup"><input id="lk" placeholder="0x… wallet address" spellcheck="false" autocomplete="off"><button class="btn btn--sm" id="lkBtn" type="button">Check</button></div>
+        <div class="res" id="lkRes"></div>
+      </div>
+      <div class="box" id="mine">
+        <h3>Your wallet</h3>
+        <p id="mineTxt">Connect a wallet to see your share, claim a payout that could not be pushed to you, or, for the team's two wallets, collect their part of the split.</p>
+        <div id="mineAct"><button class="btn btn--sm" id="mineConnect" type="button">Connect wallet</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="fz-sec">
+    <div class="fz-sec__h"><span><b>02</b> / Activity</span><span id="logN">burns, holder rounds, collections</span></div>
+    <div class="log" id="log"><div class="log-row"><small>—</small><span>Nothing yet.</span></div></div>
+  </section>
+
+  <section class="fz-sec">
+    <div class="fz-sec__h"><span><b>03</b> / The rules, and where they are enforced</span><span>check them yourself</span></div>
+    <div class="rules" id="rules"></div>
+  </section>
+</div></main>
+<script src="/assets/vendor/ethers.umd.min.js"></script>
+<script type="module" src="/assets/js/pages/fees.js"></script>
+</body></html>

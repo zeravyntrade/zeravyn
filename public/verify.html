@@ -1,0 +1,128 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verify · ZERAVYN</title><meta name="description" content="Every ZERAVYN claim with live numbers from Elysium, HyperEVM, Montra and Hyperliquid, and the commands to check it yourself.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ZERAVYN"><meta property="og:title" content="Verify · ZERAVYN"><meta property="og:description" content="Every ZERAVYN claim with live numbers and the commands to check it yourself."><meta property="og:image" content="https://zeravyn.trade/assets/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Verify · ZERAVYN"><meta name="twitter:description" content="Every ZERAVYN claim with live numbers and the commands to check it yourself."><meta name="twitter:image" content="https://zeravyn.trade/assets/img/og.jpg">
+<link rel="icon" type="image/png" href="/assets/brand/favicon.png?v=4"><link rel="apple-touch-icon" href="/assets/brand/apple-touch.png?v=4">
+<link rel="preload" href="/assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/zeravyn.css">
+<style>
+[hidden]{display:none!important}
+.vf-head{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(26px,5vw,70px);align-items:end;margin-bottom:clamp(34px,5vw,56px)}
+.vf-head h1{font-family:var(--display);font-weight:800;font-stretch:118%;font-size:clamp(40px,6.4vw,88px);line-height:.92;letter-spacing:-.045em;color:var(--text-strong);margin:12px 0 0}
+.vf-head h1 em{font-style:normal;background:linear-gradient(90deg,var(--mint),#7fe0ff 55%,#a48dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vf-head p{font-size:15.5px;line-height:1.6;color:var(--text-body);margin:0}
+.vf-live{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:16px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--text-muted)}
+.vf-live i{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);animation:blink 2s infinite;display:inline-block;margin-right:8px}
+.vf-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--keyline);margin-bottom:clamp(40px,6vw,70px)}
+.vf-tile{padding:20px 20px 22px;border-right:1px solid var(--keyline);background:#000403;min-width:0}
+.vf-tile:last-child{border-right:0}
+.vf-tile small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-faint);margin-bottom:12px}
+.vf-tile b{display:block;font-family:var(--display);font-weight:800;font-stretch:112%;font-size:clamp(24px,2.6vw,34px);letter-spacing:-.03em;color:var(--text-strong);line-height:1;overflow-wrap:anywhere}
+.vf-tile span{display:block;font-family:var(--mono);font-size:11.5px;color:var(--text-muted);margin-top:10px;line-height:1.5;overflow-wrap:anywhere}
+.vf-tile b span{display:inline;font:inherit;margin:0;color:var(--text-strong)}
+.vf-tile b span.ok,.vf-tile .ok{color:var(--mint)}
+@media (max-width:1000px){.vf-head{grid-template-columns:1fr}.vf-tiles{grid-template-columns:1fr 1fr}.vf-tile:nth-child(2){border-right:0}.vf-tile:nth-child(-n+2){border-bottom:1px solid var(--keyline)}}
+@media (max-width:520px){.vf-tiles{grid-template-columns:1fr}.vf-tile{border-right:0;border-bottom:1px solid var(--keyline)}.vf-tile:last-child{border-bottom:0}}
+.vf-sec{margin-bottom:clamp(44px,6vw,80px)}
+.vf-sec__h{display:flex;justify-content:space-between;gap:16px;align-items:baseline;border-bottom:1px solid var(--keyline);padding-bottom:12px;margin-bottom:0;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-muted)}
+.vf-sec__h b{color:var(--text-strong);font-weight:700}
+.claim{display:grid;grid-template-columns:54px minmax(0,1.05fr) minmax(0,1.25fr) minmax(0,1fr);gap:18px 26px;padding:22px 0;border-bottom:1px solid var(--hairline)}
+.claim>small{font-family:var(--mono);font-size:12px;color:var(--mint);padding-top:4px}
+.claim h3{font-family:var(--display);font-weight:700;font-stretch:108%;font-size:19px;letter-spacing:-.02em;color:var(--text-strong);margin:0;line-height:1.2}
+.claim .ev{font-size:14px;line-height:1.6;color:var(--text-body)}
+.claim .ev b{color:var(--text-strong);font-weight:600}
+.claim .ev code,.claim .how code{font-family:var(--mono);font-size:12px;color:var(--text-strong);overflow-wrap:anywhere}
+.claim .how{font-size:13px;line-height:1.6;color:var(--text-muted)}
+.claim .how a{color:var(--text-strong)}
+.pill{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border:1px solid var(--keyline);color:var(--text-muted);margin-bottom:8px}
+.pill.ok{color:var(--mint);border-color:#1e5c50}.pill.no{color:#ffb38a;border-color:#5c3a2a}
+.pill i{width:6px;height:6px;border-radius:50%;background:currentColor}
+@media (max-width:1000px){.claim{grid-template-columns:40px 1fr}.claim .ev,.claim .how{grid-column:2}}
+.term{border:1px solid var(--keyline);background:#000302;position:relative}
+.term__bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--keyline);font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}
+.term pre{margin:0;padding:18px 18px 20px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.75;color:var(--text-body)}
+.term pre .c{color:var(--text-faint)}
+.term pre .p{color:var(--mint)}
+.nots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid var(--keyline)}
+.nots div{padding:18px 20px;border-bottom:1px solid var(--hairline);border-right:1px solid var(--hairline);font-size:14px;line-height:1.55;color:var(--text-body)}
+.nots div b{display:block;color:var(--text-strong);font-weight:600;margin-bottom:4px}
+@media (max-width:760px){.nots{grid-template-columns:1fr}}
+.tests{border:1px solid var(--keyline)}
+.tests__sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--keyline)}
+.tests__sum div{padding:16px 18px;border-right:1px solid var(--keyline);font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--text-muted)}
+.tests__sum div:last-child{border-right:0}
+.tests__sum b{display:block;font-family:var(--display);font-size:26px;letter-spacing:-.03em;color:var(--text-strong);margin-bottom:6px}
+.tests details{padding:0}
+.tests summary{cursor:pointer;padding:14px 18px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-strong);list-style:none}
+.tests summary::-webkit-details-marker{display:none}
+.tests summary:after{content:" +";color:var(--mint)}
+.tests details[open] summary:after{content:" −"}
+.tests ol{margin:0;padding:0 18px 16px;list-style:none;max-height:520px;overflow:auto}
+.tests li{display:grid;grid-template-columns:22px 82px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid var(--hairline);font-size:12.5px;color:var(--text-body)}
+.tests li i{font-style:normal;color:var(--mint)}.tests li i.no{color:#ffb38a}
+.tests li small{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);padding-top:2px}
+.tests li span em{display:block;font-style:normal;font-family:var(--mono);font-size:11px;color:var(--text-muted);overflow-wrap:anywhere}
+@media (max-width:640px){.tests__sum{grid-template-columns:1fr}.tests__sum div{border-right:0;border-bottom:1px solid var(--keyline)}.tests li{grid-template-columns:18px 1fr}.tests li small{display:none}}
+</style></head><body>
+<main class="page"><div class="page__in">
+  <header class="vf-head">
+    <div>
+      <p class="kick">Verify</p>
+      <h1>Every claim,<br><em>checked live.</em></h1>
+    </div>
+    <div>
+      <p>Every claim ZERAVYN makes, with the number behind it and a way to check it without us. Everything on this page is read live from Elysium, HyperEVM, Montra and Hyperliquid when you open it, and refreshes on its own.</p>
+      <div class="vf-live" id="live"><span><i></i>Reading the chains…</span></div>
+    </div>
+  </header>
+
+  <div class="vf-tiles" id="tiles">
+    <div class="vf-tile"><small>Elysium</small><b id="tBlock">…</b><span id="tBlockS">latest block</span></div>
+    <div class="vf-tile"><small>Launchpad</small><b id="tLaunch">…</b><span id="tLaunchS">Montra factory</span></div>
+    <div class="vf-tile"><small>$ZERAV</small><b id="tToken">…</b><span id="tTokenS">official contract</span></div>
+    <div class="vf-tile"><small>End-to-end tests</small><b id="tTests">…</b><span id="tTestsS">last run</span></div>
+  </div>
+
+  <section class="vf-sec" aria-labelledby="clH">
+    <div class="vf-sec__h" id="clH"><span><b>01</b> / Claims and proof</span><span>live</span></div>
+    <div id="claims"></div>
+  </section>
+
+  <section class="vf-sec" aria-labelledby="runH">
+    <div class="vf-sec__h" id="runH"><span><b>02</b> / Run it yourself</span><span>Foundry cast · curl</span></div>
+    <div class="term" style="margin-top:22px">
+      <div class="term__bar"><span>terminal</span><button class="btn btn--sm btn--ghost" id="copyCmds" type="button">Copy</button></div>
+<pre id="cmds"><span class="c"># Elysium (99901) · Montra's launch factory</span>
+<span class="p">RPC</span>=https://rpc.elysium.kinetiq.xyz
+<span class="p">F</span>=0x38D3ef3A06D18fA3286Fb5dEAfe611be725fcD15
+cast call $F "launchEnabled()(bool)" --rpc-url $RPC        <span class="c"># launches open?</span>
+cast call $F "launchFee()(uint256)" --rpc-url $RPC         <span class="c"># Montra's launch fee, in wei</span>
+cast call $F "configCount()(uint256)" --rpc-url $RPC       <span class="c"># every launch row, all quote assets</span>
+cast storage $F 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc --rpc-url $RPC   <span class="c"># implementation (EIP-1967)</span>
+
+<span class="c"># HyperEVM (999) · Elysium's own rollup inbox, where /fund deposits go</span>
+cast code 0xce59f8B65ad41C9DAE4c07A0571a39824bD92cff --rpc-url https://rpc.hyperliquid.xyz/evm | wc -c
+
+<span class="c"># the same numbers this page shows, as JSON</span>
+curl -s https://zeravyn.trade/api/verify
+curl -s https://zeravyn.trade/api/launch/terms
+curl -s https://zeravyn.trade/api/launches</pre>
+    </div>
+  </section>
+
+  <section class="vf-sec" aria-labelledby="notH">
+    <div class="vf-sec__h" id="notH"><span><b>03</b> / Not yet</span><span>said plainly</span></div>
+    <div class="nots" style="margin-top:22px">
+      <div><b>Bundles and the Engine are not live.</b>No ZERAVYN vault or agent contract is deployed, so nothing can be funded and nothing has been audited. Any address claiming to be a ZERAVYN vault is fake.</div>
+      <div><b>The launch contracts are Montra's.</b>Launches go to Montra's factory and Uniswap v4 on Elysium. ZERAVYN does not control or audit them; see Montra's own documentation and the Uniswap v4 audits.</div>
+      <div><b>Elysium is young.</b>It opened to the public on 9 November 2026 and runs a single sequencer, which can pause or delay transactions. The native route back to HyperEVM takes about six days.</div>
+      <div><b>Our code is readable, not yet published.</b>Every script that builds a transaction runs in your browser, where you can read it. The site and server are not on GitHub yet, and the Telegram bot's moderation rules stay private.</div>
+    </div>
+  </section>
+
+  <section class="vf-sec" aria-labelledby="tstH">
+    <div class="vf-sec__h" id="tstH"><span><b>04</b> / The last end-to-end run</span><span id="tstWhen">…</span></div>
+    <p style="font-size:14px;line-height:1.6;color:var(--text-body);margin:18px 0 20px;max-width:760px">Every route of the site and its API, every launch row simulated against Montra's real factory, the HyperEVM deposit and a creator-fee claim simulated on chain, and every page and flow driven in a real browser on desktop and phone with a stand-in wallet that answers reads from the real chains and captures the transaction instead of sending it. No transaction was signed or sent, nothing was uploaded.</p>
+    <div class="tests" id="tests"><div style="padding:18px;font-size:14px;color:var(--text-muted)">Loading the report…</div></div>
+  </section>
+</div></main>
+<script type="module" src="/assets/js/pages/verify.js"></script>
+</body></html>

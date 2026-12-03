@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docs · ZERAVYN</title>
+<meta name="description" content="How ZERAVYN works: community bundles, locked vaults, the Engine's market-making agents and the launchpad on Elysium.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ZERAVYN"><meta property="og:title" content="Docs · ZERAVYN"><meta property="og:description" content="How ZERAVYN works: community bundles, locked vaults, the Engine's market-making agents and the launchpad on Elysium."><meta property="og:image" content="https://zeravyn.trade/assets/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Docs · ZERAVYN"><meta name="twitter:description" content="How ZERAVYN works: community bundles, locked vaults, the Engine's market-making agents and the launchpad on Elysium."><meta name="twitter:image" content="https://zeravyn.trade/assets/img/og.jpg">
+<link rel="icon" type="image/png" href="/assets/brand/favicon.png?v=4"><link rel="apple-touch-icon" href="/assets/brand/apple-touch.png?v=4">
+<link rel="stylesheet" href="/assets/css/zeravyn.css">
+<style>
+  /* docs-only pieces: example bundle mini-cards, callouts, address cells */
+  .docs__nav{max-height:calc(100vh - 140px)}
+  .docs__toggle{display:none}
+  @media (max-width:760px){
+    .docs__toggle{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:18px;padding:12px 14px;background:#000403;border:1px solid var(--keyline);color:var(--text-strong);font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+    .docs__toggle span{font-family:var(--sans);letter-spacing:0;text-transform:none;font-size:13px;color:var(--text-body)}
+    .docs__nav{display:none;max-height:none}
+    .docs__nav.is-open{display:block}
+  }
+  .doc .ex-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0 10px}
+  .doc .ex{position:relative;background:var(--bone-600);border:1px solid var(--keyline);border-top:2px solid var(--aqua);font-size:12px;margin-bottom:4px}
+  .doc .ex:after{content:"";position:absolute;left:-1px;right:-1px;top:100%;height:4px;background:var(--cast-dots)}
+  .doc .ex__head{display:flex;gap:10px;align-items:center;padding:12px 12px 10px}
+  .doc .ex__av{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--keyline);background:#000403;font-family:var(--mono);font-weight:700;font-size:10px;color:var(--mint)}
+  .doc .ex__tk{font-family:var(--mono);font-weight:700;font-size:13px;color:var(--text-strong)}
+  .doc .ex__by{font-family:var(--mono);font-size:9.5px;color:var(--text-muted);letter-spacing:.04em}
+  .doc .ex__fill{padding:0 12px 10px}
+  .doc .ex__fill .st{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--text-muted)}
+  .doc .ex__fill .st b{color:var(--mint);font-weight:700}
+  .doc .ex__amt{font-family:var(--mono);font-weight:700;font-size:20px;color:var(--text-strong);margin:4px 0 6px}
+  .doc .ex__amt small{font-size:10px;color:var(--text-muted);font-weight:400;margin-left:6px}
+  .doc .ex__bar{height:6px;background:#0a2420;position:relative;overflow:hidden;margin-bottom:6px}
+  .doc .ex__bar i{position:absolute;inset:0;right:auto;background:repeating-linear-gradient(90deg,var(--aqua) 0 3px,transparent 3px 4px)}
+  .doc .ex__meta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;color:var(--text-muted)}
+  .doc .ex__meta .hot{color:var(--amber)}
+  .doc .ex__act{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--hairline);padding:10px 12px}
+  .doc .ex__act span{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--text-body)}
+  .doc .ex__act button{font-family:var(--mono);font-weight:700;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-strong);background:var(--action);border:1px solid var(--action-edge);padding:7px 11px;cursor:not-allowed;opacity:.85}
+  .doc .ex__kv{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--hairline)}
+  .doc .ex__kv div{padding:9px 12px}
+  .doc .ex__kv div+div{border-left:1px solid var(--hairline)}
+  .doc .ex__kv small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--text-muted)}
+  .doc .ex__kv b{font-family:var(--mono);font-size:12px;color:var(--text-strong)}
+  .doc .ex-cap{font-size:13px;color:var(--text-muted);margin:12px 0 26px}
+  .doc .callout{border:1px solid var(--keyline);border-left:2px solid var(--mint);background:#06201c;padding:14px 18px;margin:0 0 20px}
+  .doc .callout p{margin:0;font-size:14px}
+  .doc .callout.warn{border-left-color:var(--amber);background:#0a1a14}
+  .doc .callout b{color:var(--text-strong)}
+  .doc .status{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;padding:3px 7px;border:1px solid var(--keyline);vertical-align:middle;margin-left:6px}
+  .doc .status.live{color:var(--mint);border-color:#2c6d63}
+  .doc .status.dev{color:var(--amber);border-color:#6b5428}
+  .doc .formula{font-family:var(--mono);font-size:13px;color:var(--text-strong);background:#000403;border:1px solid var(--keyline);padding:14px 16px;margin:0 0 18px;line-height:1.9}
+  .doc td.addr code{font-size:11.5px}
+  .doc dl{margin:0 0 20px}
+  .doc dt{font-weight:600;color:var(--text-strong);font-size:15px;margin-top:18px}
+  .doc dd{margin:4px 0 0;font-size:14.5px;line-height:1.65;color:var(--text-body)}
+  @media (max-width:640px){.doc .ex-cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="docs" id="docs">
+  <nav class="docs__nav" id="docsNav" aria-label="Docs"></nav>
+  <article class="doc" id="doc" aria-live="polite"></article>
+  <aside class="docs__toc" id="docsToc" aria-label="On this page"></aside>
+</main>
+<script type="module" src="/assets/js/pages/docs.js"></script>
+</body>
+</html>

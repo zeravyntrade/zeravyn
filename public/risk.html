@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Risk disclosure · ZERAVYN</title><meta name="description" content="What can go wrong when you use ZERAVYN, and what you agree to.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ZERAVYN"><meta property="og:title" content="Risk disclosure · ZERAVYN"><meta property="og:description" content="What can go wrong when you use ZERAVYN, and what you agree to."><meta property="og:image" content="https://zeravyn.trade/assets/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Risk disclosure · ZERAVYN"><meta name="twitter:description" content="What can go wrong when you use ZERAVYN, and what you agree to."><meta name="twitter:image" content="https://zeravyn.trade/assets/img/og.jpg"><link rel="icon" type="image/png" href="/assets/brand/favicon.png?v=4"><link rel="apple-touch-icon" href="/assets/brand/apple-touch.png?v=4"><link rel="stylesheet" href="/assets/css/zeravyn.css">
+<style>.risk{width:min(700px,calc(100% - 2*var(--gut)));margin:0 auto}.risk .doc h1{font-size:40px}.risk .stamp{font-family:var(--mono);font-size:11px;color:var(--text-muted);letter-spacing:.06em;margin:-18px 0 30px}</style></head><body>
+<main class="page"><div class="risk"><article class="doc">
+  <p class="kick" style="margin:0 0 14px">Risk disclosure</p>
+  <h1>Read this before you put anything in.</h1>
+  <p class="dek">ZERAVYN is experimental software on a young network. You can lose everything you put in.</p>
+  <p class="stamp">Applies to ZERAVYN, its launchpad, bundles and every contract it calls.</p>
+
+  <h2 id="experimental">Experimental software</h2>
+  <p>ZERAVYN is new and unaudited unless an audit is published in the docs. Its interface, server and the contracts it calls can contain bugs that lose funds. Features marked “coming soon” or “under development” do not exist yet and nothing should be committed to them.</p>
+
+  <h2 id="network">A young network</h2>
+  <p>ZERAVYN runs on Elysium, an L2 for Hyperliquid (chain 99901, gas in HYPE) whose public mainnet opened on 9 November 2026. Young networks change quickly: the sequencer can pause or reorder transactions, RPC endpoints can rate-limit or fail mid-transaction, fees and block times can move, and upgrades can change behaviour without notice. A transaction shown as sent is not final until it is confirmed on chain.</p>
+
+  <h2 id="bundles">Bundle capital is permanent</h2>
+  <p>A contribution to a bundle cannot be withdrawn while the bundle is raising. It comes back only through a refund, if the bundle misses its target or deadline or its creator stands it down before launch.</p>
+  <p>Once a bundle launches, the capital buys the token's opening position for the agent vaults and becomes trading capital for the life of the token. <strong>There is no refund after launch</strong>, even if the token never graduates, trades thinly or goes to zero. A claim on a bundle cannot be redeemed for what you put in, and the app has no way to sell or transfer it.</p>
+
+  <h2 id="fees">Fees are not guaranteed</h2>
+  <p>Backers and creators earn a share of trading fees only if the token trades. Volume can fall to nothing. Fee rates, splits and routes are set at launch by the launchpad's rules and the creator's choices, and the dollar value of fees paid in HYPE moves with HYPE's price.</p>
+
+  <h2 id="agents">Agents and market making</h2>
+  <p>Agents trade within limits written into their contracts, but trading loses money as well as makes it. Limits that protect a market can also stop agents from acting when a market moves fast. A market maker can make a token tradable; it cannot make anyone want it.</p>
+
+  <h2 id="launchpad">Launchpad and contract risk</h2>
+  <p>Tokens launched through ZERAVYN are created by Montra's launch factory on Elysium and trade in Uniswap v4 pools with Montra's hook. ZERAVYN does not control those contracts. Their owners can change parameters, pause launches or upgrade components, and a fault in them affects every token launched through them. Token names, tickers, artwork and links are fixed at launch and cannot be corrected afterwards.</p>
+  <p>Anyone can launch a token with any name. A token listed in Discover is not endorsed by ZERAVYN, and a familiar name or logo proves nothing about who made it.</p>
+
+  <h2 id="bridge">Bridges and delays</h2>
+  <p>Moving HYPE from HyperEVM onto Elysium through the rollup inbox usually completes in under a minute but can take longer. The native route back from Elysium to HyperEVM takes about six days. Third-party bridges add their own contract and operator risk.</p>
+
+  <h2 id="wallet">Your wallet, your keys</h2>
+  <p>ZERAVYN never holds your keys and cannot reverse a transaction. Check every transaction your wallet asks you to sign. Nobody from ZERAVYN will ask you for a seed phrase or private key, or ask you to move funds in a direct message.</p>
+
+  <h2 id="advice">No investment advice</h2>
+  <p>Nothing on ZERAVYN is investment, financial, legal or tax advice, or an offer or solicitation to buy or sell anything. Figures on the site are read from public sources (Elysium, Montra, Hyperliquid) and can be late, incomplete or wrong. Do your own research and only commit what you can afford to lose entirely.</p>
+
+  <h2 id="jurisdiction">Where it is not available</h2>
+  <p>ZERAVYN is not offered to persons in jurisdictions where using it would be unlawful, including persons subject to sanctions. You are responsible for knowing and following the laws that apply to you.</p>
+
+  <div class="next"><a href="/docs"><small>NEXT →</small><span>What ZERAVYN is</span></a></div>
+</article></div></main>
+<script type="module">import { mountShell } from "/assets/js/core.js"; mountShell();</script>
+</body></html>

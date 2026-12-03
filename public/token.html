@@ -1,0 +1,132 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trade · ZERAVYN</title><meta name="description" content="Trade an Elysium token on ZERAVYN: live chart, buy and sell through Montra's router from your own wallet, and your profit and loss in HYPE and dollars.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ZERAVYN"><meta property="og:title" content="Trade · ZERAVYN"><meta property="og:description" content="Live chart, buy and sell from your own wallet, profit and loss in HYPE and dollars."><meta property="og:image" content="https://zeravyn.trade/assets/img/og.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://zeravyn.trade/assets/img/og.jpg">
+<link rel="icon" type="image/png" href="/assets/brand/favicon.png?v=4"><link rel="apple-touch-icon" href="/assets/brand/apple-touch.png?v=4">
+<link rel="preload" href="/assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/zeravyn.css">
+<style>
+[hidden]{display:none!important}
+.tk-head{display:flex;flex-wrap:wrap;gap:18px 26px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.tk-id{display:flex;gap:16px;align-items:center;min-width:0}
+.tk-id img,.tk-id .ph{width:64px;height:64px;object-fit:cover;border:1px solid var(--keyline);background:#000403;flex-shrink:0}
+.tk-id h1{font-family:var(--display);font-weight:800;font-stretch:112%;font-size:clamp(26px,3.4vw,40px);letter-spacing:-.03em;color:var(--text-strong);margin:0;line-height:1}
+.tk-id h1 small{font-family:var(--mono);font-size:14px;letter-spacing:.04em;color:var(--mint);margin-left:10px;font-weight:700}
+.tk-ca{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-family:var(--mono);font-size:11.5px;color:var(--text-muted);cursor:pointer;border:1px solid var(--keyline);padding:4px 8px;background:#000403;max-width:100%}
+.tk-ca code{color:var(--text-body);overflow:hidden;text-overflow:ellipsis}
+.tk-ca:hover{border-color:var(--mint)}
+.tk-links{display:flex;flex-wrap:wrap;gap:8px}
+.tk-links .btn{margin:0}
+.tk-stats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--keyline);margin-bottom:18px}
+.tk-stats div{padding:12px 14px;border-right:1px solid var(--keyline);background:#000403;min-width:0}
+.tk-stats div:last-child{border-right:0}
+.tk-stats small{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-faint);margin-bottom:6px}
+.tk-stats b{display:block;font-family:var(--mono);font-size:14px;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-stats em{display:block;font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--text-muted);margin-top:3px}
+.up{color:var(--up)!important}.dn{color:var(--down)!important}
+@media (max-width:1100px){.tk-stats{grid-template-columns:repeat(4,1fr)}.tk-stats div:nth-child(4){border-right:0}.tk-stats div:nth-child(-n+4){border-bottom:1px solid var(--keyline)}}
+@media (max-width:560px){.tk-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tk-stats div{border-right:0!important;border-bottom:1px solid var(--keyline)}.tk-stats div:nth-child(odd){border-right:1px solid var(--keyline)!important}.tk-stats div:last-child{grid-column:1/-1;border-bottom:0;border-right:0!important}}
+.tk-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+.tcard{border:1px solid var(--keyline);background:#000403;min-width:0}
+.tcard__h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--keyline);font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted)}
+.tcard__h b{color:var(--text-strong);font-weight:700}
+.ivs{display:flex;flex-wrap:wrap;gap:4px}
+.ivs button{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--text-muted);background:none;border:1px solid transparent;padding:4px 8px;cursor:pointer}
+.ivs button[aria-pressed=true]{color:var(--text-strong);border-color:var(--keyline);background:#041a17}
+.chart{position:relative;height:clamp(300px,42vw,460px)}
+.chart canvas{position:absolute;inset:0;width:100%;height:100%}
+.chart .tip{position:absolute;top:8px;left:12px;right:12px;font-family:var(--mono);font-size:11px;line-height:1.5;color:var(--text-body);pointer-events:none}
+@media (max-width:560px){.chart .tip{font-size:9.5px}}
+.chart .empty-c{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--text-muted)}
+.trades{max-height:420px;overflow:auto}
+.trades table{width:100%;border-collapse:collapse;font-size:12.5px}
+.trades th{position:sticky;top:0;background:#000403;text-align:left;font-family:var(--mono);font-weight:400;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);padding:8px 12px;border-bottom:1px solid var(--hairline)}
+.trades td{padding:8px 12px;border-bottom:1px solid var(--hairline);font-family:var(--mono);font-size:11.5px;color:var(--text-body);white-space:nowrap}
+.trades tr.me td{background:#05211b}
+.side{font-weight:700}
+/* trade panel */
+.tabs2{display:grid;grid-template-columns:1fr 1fr}
+.tabs2 button{font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:13px;background:#041a17;color:var(--text-muted);border:0;border-bottom:1px solid var(--keyline);cursor:pointer}
+.tabs2 button[aria-pressed=true].b{color:#012a24;background:var(--up)}
+.tabs2 button[aria-pressed=true].s{color:#2a0510;background:var(--down)}
+.tp{padding:16px;display:grid;gap:12px}
+.tp .bal{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--text-muted)}
+.tp .bal b{color:var(--text-strong);font-weight:400}
+.amt{display:flex;align-items:center;border:1px solid var(--keyline);background:#000}
+.amt input{flex:1;min-width:0;background:none;border:0;color:var(--text-strong);font-family:var(--mono);font-size:20px;padding:12px}
+.amt input:focus{outline:none}
+.amt span{font-family:var(--mono);font-size:12px;color:var(--text-muted);padding:0 12px}
+.quick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.quick button{font-family:var(--mono);font-size:11px;color:var(--text-body);background:#041a17;border:1px solid var(--keyline);padding:7px 0;cursor:pointer}
+.quick button:hover{border-color:var(--mint);color:var(--text-strong)}
+.quote{border:1px dashed var(--keyline);padding:10px 12px;display:grid;gap:5px;font-size:12px;color:var(--text-body)}
+.quote div{display:flex;justify-content:space-between;gap:10px}
+.quote span{color:var(--text-muted)}
+.quote b{font-family:var(--mono);font-weight:400;color:var(--text-strong);text-align:right}
+.slip{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:var(--text-muted)}
+.slip button{font-family:var(--mono);font-size:11px;background:none;border:1px solid var(--keyline);color:var(--text-body);padding:4px 8px;cursor:pointer}
+.slip button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+.go{width:100%;min-height:48px;font-size:13px}
+.go.b{--fill:var(--up);--edge:#c8fff2;--ink:#012a24}.go.s{--fill:var(--down);--edge:#ffc2d0;--ink:#2a0510}.go.b:hover{--fill:#a5f7e4}.go.s:hover{--fill:#ff95ae}
+.txlog{font-family:var(--mono);font-size:11px;line-height:1.6;color:var(--text-body);white-space:pre-wrap;overflow-wrap:anywhere}
+.txlog .ok{color:var(--mint)}.txlog .err{color:#ff9a8a}
+.pos{padding:14px 16px;display:grid;gap:8px}
+.pos .pbig{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pos .pbig b{font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:-.03em}
+.pos .pbig span{font-family:var(--mono);font-size:12px}
+.pos dl{margin:0;display:grid;gap:6px}
+.pos dl div{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--text-body)}
+.pos dt{color:var(--text-muted)}.pos dd{margin:0;font-family:var(--mono);font-size:12px;color:var(--text-strong);text-align:right}
+.pos .note{font-size:11.5px;color:var(--text-muted);line-height:1.5}
+.side-col,.tk-left{display:grid;gap:18px;min-width:0}
+.side-col>*,.tp>*{min-width:0}
+.amt input{width:0}
+@media (max-width:1100px){.tk-grid{grid-template-columns:minmax(0,1fr)}.tk-left{display:contents}.tk-chart{order:1}.side-col{order:2}.tk-trades{order:3}}
+</style></head><body>
+<main class="page"><div class="page__in">
+  <div class="tk-head">
+    <div class="tk-id"><span class="ph" id="tkImg"></span><div style="min-width:0"><h1 id="tkName">Loading…</h1><div class="tk-ca" id="tkCa" title="Copy the contract address"><code id="tkCaTxt">—</code> <span>COPY</span></div></div></div>
+    <div class="tk-links" id="tkLinks"></div>
+  </div>
+  <div class="tk-stats" id="tkStats"></div>
+  <div class="tk-grid">
+    <div class="tk-left">
+      <div class="tcard tk-chart">
+        <div class="tcard__h"><span><b id="chPair">—</b> · <span id="chUnit">price in USD</span></span><div class="ivs" id="ivs"></div></div>
+        <div class="chart" id="chart"><canvas id="cv"></canvas><div class="tip" id="tip"></div></div>
+      </div>
+      <div class="tcard tk-trades">
+        <div class="tcard__h"><span><b>Trades</b> · live</span><span id="trN"></span></div>
+        <div class="trades" id="trades"><div style="padding:16px;font-size:13px;color:var(--text-muted)">Loading…</div></div>
+      </div>
+    </div>
+    <div class="side-col">
+      <div class="tcard" id="panel">
+        <div class="tabs2"><button class="b" id="tBuy" aria-pressed="true" type="button">Buy</button><button class="s" id="tSell" aria-pressed="false" type="button">Sell</button></div>
+        <div class="tp">
+          <div class="bal"><span>Balance</span><b id="bal">connect a wallet</b></div>
+          <div class="amt"><input id="amt" inputmode="decimal" placeholder="0.0" autocomplete="off"><span id="unit">HYPE</span></div>
+          <div class="quick" id="quick"></div>
+          <div class="quote" id="quote"><div><span>You receive</span><b id="qOut">—</b></div><div><span>Minimum after slippage</span><b id="qMin">—</b></div><div><span>Price</span><b id="qPx">—</b></div></div>
+          <div class="slip"><span>Slippage</span><button type="button" data-s="1">1%</button><button type="button" data-s="3" aria-pressed="true">3%</button><button type="button" data-s="5">5%</button><button type="button" data-s="10">10%</button></div>
+          <button class="btn go b" id="go" type="button">Connect wallet</button>
+          <div class="txlog" id="txlog"></div>
+        </div>
+      </div>
+      <div class="tcard" id="intelCard"></div>
+      <div class="tcard">
+        <div class="tcard__h"><span><b>Your position</b></span><span id="posWho"></span></div>
+        <div class="pos" id="pos"><p class="note">Connect a wallet to see your balance and your profit and loss in HYPE and dollars.</p></div>
+      </div>
+      <div class="tcard" id="burnCard" hidden>
+        <div class="tcard__h"><span><b>Buyback &amp; burn</b></span><span id="burnKind"></span></div>
+        <div class="pos" id="burn"></div>
+      </div>
+      <div class="tcard" id="feeCard" hidden>
+        <div class="tcard__h"><span><b>Creator fees</b></span><span id="feeKind"></span></div>
+        <div class="pos" id="fees"></div>
+      </div>
+    </div>
+  </div>
+</div></main>
+<script src="/assets/vendor/ethers.umd.min.js"></script>
+<script type="module" src="/assets/js/pages/token.js"></script>
+</body></html>

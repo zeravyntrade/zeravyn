@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fund · ZERAVYN</title><meta name="description" content="Fund a bundle, or move HYPE from HyperEVM onto Elysium.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ZERAVYN"><meta property="og:title" content="Fund · ZERAVYN"><meta property="og:description" content="Fund a bundle, or move HYPE from HyperEVM onto Elysium."><meta property="og:image" content="https://zeravyn.trade/assets/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Fund · ZERAVYN"><meta name="twitter:description" content="Fund a bundle, or move HYPE from HyperEVM onto Elysium."><meta name="twitter:image" content="https://zeravyn.trade/assets/img/og.jpg"><link rel="icon" type="image/png" href="/assets/brand/favicon.png?v=4"><link rel="apple-touch-icon" href="/assets/brand/apple-touch.png?v=4"><link rel="stylesheet" href="/assets/css/zeravyn.css">
+<style>
+[hidden]{display:none!important}
+.fund-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+@media (max-width:1000px){.fund-grid{grid-template-columns:1fr}}
+.steps-list{list-style:none;margin:0 0 22px;padding:0;border:1px solid var(--keyline)}
+.steps-list li{display:grid;grid-template-columns:44px 1fr;gap:4px 14px;padding:16px 18px;border-bottom:1px solid var(--hairline)}
+.steps-list li:last-child{border-bottom:0}
+.steps-list li small{grid-row:span 2;font-family:var(--mono);font-size:11px;color:var(--mint);padding-top:3px}
+.steps-list li b{color:var(--text-strong);font-weight:600;font-size:14.5px}
+.steps-list li span{font-size:13.5px;color:var(--text-body)}
+.route{display:grid;grid-template-columns:1fr 40px 1fr;align-items:stretch;border:1px solid var(--keyline);margin-bottom:22px}
+.route>div{padding:14px 16px;background:#000403}
+.route>i{display:grid;place-items:center;border-inline:1px solid var(--keyline);color:var(--mint);font-style:normal;font-family:var(--mono);background:#041a17}
+.route small{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px}
+.route b{font-family:var(--mono);font-size:16px;color:var(--text-strong)}
+.route em{display:block;font-style:normal;font-size:12px;color:var(--text-body);margin-top:4px}
+.max{font-family:var(--mono);font-weight:700;font-size:10px;letter-spacing:.08em;border:1px solid var(--keyline);background:#041a17;color:var(--mint);padding:5px 8px;cursor:pointer}
+.bridge-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+</style></head><body>
+<main class="page"><div class="page__in">
+  <div class="page__head">
+    <div><h1 class="page__title">Fund</h1><p class="page__sub">Back a bundle, or bring HYPE onto Elysium so you can launch, trade and fund.</p></div>
+  </div>
+  <div class="fund-grid">
+    <section class="panel" aria-labelledby="fbH">
+      <h2 class="panel__h" id="fbH">Fund a bundle</h2>
+      <div class="notice" style="margin-bottom:22px"><b>No bundle is open for funding yet.</b> Bundle vaults go live with the first bundle. When one opens it will be listed here and on <a class="ulink" href="/bundles">Bundles</a>.</div>
+      <p class="intro">How funding works once bundles are live:</p>
+      <ol class="steps-list">
+        <li><small>01</small><b>Target and deadline</b><span>Each bundle sets a funding target in HYPE and a deadline. You fund in HYPE; your contribution is your claim, one for one, whenever you fund.</span></li>
+        <li><small>02</small><b>Refund if it misses</b><span>If the target is not met by the deadline, the bundle is not launched by its launch deadline, or the creator stands it down, every backer claims a full refund.</span></li>
+        <li><small>03</small><b>Launch locks the capital</b><span>At launch the raise buys the token's opening position for the agent vaults. From then on it is trading capital and cannot be withdrawn.</span></li>
+        <li><small>04</small><b>Backers share creator fees</b><span>80% of the token's creator fees is shared across the bundle's claims, in proportion to what each backer put in, for the life of the token.</span></li>
+      </ol>
+      <div class="bridge-actions"><a class="btn" href="/bundles/new">Create a bundle</a><a class="btn btn--ghost" href="/docs/bundles">Read how bundles work</a></div>
+    </section>
+
+    <section class="panel" aria-labelledby="brH">
+      <h2 class="panel__h" id="brH">Move HYPE onto Elysium</h2>
+      <p class="intro">Deposit HYPE from HyperEVM through Elysium's rollup inbox. It arrives at the same address on Elysium, one for one, usually in under a minute. No swap, no relayer, no slippage.</p>
+      <div class="route">
+        <div><small>From · HyperEVM 999</small><b id="balFrom">—</b><em>Your HYPE on HyperEVM</em></div>
+        <i aria-hidden="true">→</i>
+        <div><small>To · Elysium 99901</small><b id="balTo">—</b><em>Your HYPE on Elysium</em></div>
+      </div>
+      <div class="field">
+        <label for="amt">Amount <small>Keeps 0.005 HYPE on HyperEVM for gas</small></label>
+        <div class="input"><input id="amt" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off"><span class="unit">HYPE</span><button class="max" id="maxBtn" type="button">MAX</button></div>
+        <p class="hint" id="amtHint">Connect a wallet to read your balances.</p>
+      </div>
+      <div class="lock">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>
+        <div><b>Coming back takes about 6 days.</b><p>The native route from Elysium back to HyperEVM waits for the rollup's assertion to confirm, roughly six days. Only move what you plan to use on Elysium.</p></div>
+      </div>
+      <div class="bridge-actions">
+        <button class="btn btn--lg" id="goBtn" type="button">Connect wallet</button>
+        <button class="btn btn--ghost" id="backBtn" type="button" hidden>Switch back to Elysium</button>
+      </div>
+      <div class="log" id="log" hidden></div>
+    </section>
+  </div>
+</div></main>
+<script src="/assets/vendor/ethers.umd.min.js"></script>
+<script type="module" src="/assets/js/pages/fund.js"></script>
+</body></html>

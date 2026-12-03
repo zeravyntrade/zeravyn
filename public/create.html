@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create · ZERAVYN</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="ZERAVYN"><meta property="og:title" content="Create · ZERAVYN"><meta property="og:description" content="Community-funded launches with AI market makers and a live launchpad on Elysium, Hyperliquid's L2."><meta property="og:image" content="https://zeravyn.trade/assets/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Create · ZERAVYN"><meta name="twitter:description" content="Community-funded launches with AI market makers and a live launchpad on Elysium, Hyperliquid's L2."><meta name="twitter:image" content="https://zeravyn.trade/assets/img/og.jpg">
+<link rel="icon" type="image/png" href="/assets/brand/favicon.png?v=4"><link rel="apple-touch-icon" href="/assets/brand/apple-touch.png?v=4">
+<link rel="stylesheet" href="/assets/css/zeravyn.css">
+<style>
+  .ok-box{border:1px solid var(--keyline);border-top:2px solid var(--mint);background:var(--bone-600);padding:28px}
+  .ok-box h3{font-family:var(--display);font-weight:700;font-stretch:112%;font-size:28px;letter-spacing:-.04em;margin:0 0 10px;color:var(--text-strong)}
+  .ok-box .ca{font-family:var(--mono);font-size:14px;color:var(--mint);word-break:break-all;margin:14px 0 20px}
+  .est{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--keyline);margin-top:14px}
+  .est>div{padding:12px 14px;border-right:1px solid var(--hairline)}
+  .est>div:last-child{border-right:0}
+  .est small{display:block;font-size:11.5px;color:var(--text-body);margin-bottom:6px}
+  .est b{font-family:var(--mono);font-size:13px;color:var(--text-strong)}
+  .split{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--keyline);margin-top:12px}
+  .split>div{padding:12px 14px;border-right:1px solid var(--hairline)}
+  .split>div:last-child{border-right:0}
+  .split small{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px}
+  .split b{font-family:var(--mono);font-size:15px;color:var(--mint)}
+  .mini-list{display:grid;gap:8px;margin-top:12px}
+  .mini-list a{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text-body);font-size:13px;border:1px solid var(--hairline);padding:8px 10px;background:#000403}
+  .mini-list a:hover{border-color:var(--mint);color:var(--text-strong)}
+  .mini-list img,.mini-list span.ph{width:26px;height:26px;object-fit:cover;border:1px solid var(--keyline)}
+  .lp-card{border:1px solid var(--keyline);background:var(--bone-600)}
+  @media (max-width:700px){.est,.split{grid-template-columns:1fr}.est>div,.split>div{border-right:0;border-bottom:1px solid var(--hairline)}}
+/* Launch Intelligence: the pre-flight read beside the form */
+.lintel{position:relative;border:1px solid var(--keyline);background:linear-gradient(180deg,#021411,#000604 70%);margin:0 0 16px;overflow:hidden}
+.lintel:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,var(--violet-2),var(--mint) 60%,transparent)}
+.li-h{padding:18px 20px 14px;border-bottom:1px solid var(--hairline)}
+.li-k{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--violet-2)}
+.li-h h4{margin:6px 0 4px;font-family:var(--display);font-weight:800;font-stretch:108%;font-size:20px;color:var(--text-strong)}
+.li-h p{margin:0;font-size:12.5px;line-height:1.5;color:var(--text-muted)}
+.li-s{padding:14px 20px;border-bottom:1px solid var(--hairline)}
+.li-s:last-child{border-bottom:0}
+.li-s>small{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-faint);margin-bottom:10px}
+.li-row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;padding:6px 0;font-size:12.5px;line-height:1.5;color:var(--text-body)}
+.li-row b{font-family:var(--mono);font-size:11.5px;font-weight:600;text-align:center;padding:2px 0;border:1px solid var(--keyline);color:var(--text-muted)}
+.li-row.good b{color:var(--mint);border-color:#1f5d52;background:#03201b}
+.li-row.warn b{color:#ffc46b;border-color:#5a4520;background:#1a1306}
+.li-row.bad b{color:#ff8f80;border-color:#5c2620;background:#1c0806}
+.li-row em{font-style:normal;color:var(--text-strong)}
+.li-tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;padding-top:10px;border-top:1px dashed var(--hairline);font-size:12px;color:var(--text-muted)}
+.li-tot b{font-family:var(--mono);font-size:16px;color:var(--mint)}
+.li-match{display:flex;justify-content:space-between;gap:10px;padding:6px 8px;margin-top:6px;border:1px solid var(--hairline);background:#000403;font-family:var(--mono);font-size:11px;color:var(--text-muted);text-decoration:none}
+.li-match:hover{border-color:var(--keyline);color:var(--text-strong)}
+.li-kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--hairline);border:1px solid var(--hairline)}
+.li-kv div{background:#000604;padding:9px 10px;min-width:0}
+.li-kv span{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-kv b{display:block;margin-top:4px;font-family:var(--mono);font-size:14px;font-weight:500;color:var(--text-strong)}
+.li-kv small{display:block;margin-top:2px;font-family:var(--mono);font-size:9.5px;color:var(--text-faint)}
+.li-tiers{width:100%;border-collapse:collapse;margin-top:10px;font-family:var(--mono);font-size:11px}
+.li-tiers th{font-weight:400;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);text-align:right;padding:4px 0}
+.li-tiers th:first-child,.li-tiers td:first-child{text-align:left}
+.li-tiers td{padding:5px 0;text-align:right;color:var(--text-muted);border-top:1px solid var(--hairline)}
+.li-tiers tr.on td{color:var(--text-strong)}
+.li-tiers tr.on td:first-child:before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;background:var(--mint);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.li-tiers .up{color:var(--mint)}.li-tiers .dn{color:#ff8f80}
+.li-foot{margin:0;padding:12px 20px 16px;font-size:11.5px;line-height:1.5;color:var(--text-faint)}
+.li-foot a{color:var(--mint)}
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="page__in" id="app">
+    <div class="wiz-head">
+      <div>
+        <div class="crumbs"><a id="crumbA" href="/bundles/new">Create a bundle</a><span id="crumbB">Step 1 of 4</span></div>
+        <h1 class="page__title" id="title" style="font-stretch:100%">Give your idea a market.</h1>
+        <p class="page__sub" id="sub" style="max-width:56ch;line-height:1.6"></p>
+      </div>
+      <aside class="wiz-head__aside"><h4 id="asideH">Start with the identity</h4><p id="asideP"></p><a class="textlink" style="border:0;padding:0;color:var(--mint)" href="/docs/launching" id="guide">Launch guide</a></aside>
+    </div>
+    <nav class="steps" id="steps" aria-label="Steps"></nav>
+    <div class="wiz">
+      <section id="stage"></section>
+      <aside>
+        <div class="preview" id="preview">
+          <div class="preview__img" id="pvImg">—</div>
+          <div class="preview__meta"><span>Live preview</span><span id="pvState">Draft</span></div>
+          <h3 id="pvName">Your token</h3>
+          <div class="tk" id="pvTick">Ticker</div>
+          <p id="pvDesc">Your token description will appear here.</p>
+        </div>
+        <section class="lintel" id="lintel" hidden aria-label="Launch Intelligence"></section>
+        <div class="side-box" id="yours"><h4 id="yoursH">Your launches</h4><div class="mini" id="yoursBody">Connect a wallet to see the launches it created.</div></div>
+      </aside>
+    </div>
+    <div class="before" id="before"></div>
+    <div class="wiz-foot"><button class="btn btn--ghost" id="back" type="button">Back</button><button class="btn" id="next" type="button">Continue to setup</button></div>
+  </div>
+</main>
+<script src="/assets/vendor/ethers.umd.min.js"></script>
+<script type="module" src="/assets/js/pages/create.js"></script>
+</body>
+</html>

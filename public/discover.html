@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Discover · ZERAVYN</title><meta name="description" content="Every token trading on Elysium, live from the chain.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ZERAVYN"><meta property="og:title" content="Discover · ZERAVYN"><meta property="og:description" content="Every token trading on Elysium, live from the chain."><meta property="og:image" content="https://zeravyn.trade/assets/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Discover · ZERAVYN"><meta name="twitter:description" content="Every token trading on Elysium, live from the chain."><meta name="twitter:image" content="https://zeravyn.trade/assets/img/og.jpg"><link rel="icon" type="image/png" href="/assets/brand/favicon.png?v=4"><link rel="apple-touch-icon" href="/assets/brand/apple-touch.png?v=4"><link rel="stylesheet" href="/assets/css/zeravyn.css"></head><body>
+<main class="page"><div class="page__in">
+  <div class="page__head">
+    <div><h1 class="page__title">Discover</h1><p class="page__sub">Every token trading on Elysium, live from the chain.</p></div>
+    <a class="btn btn--lg" href="/launch">Launch a token</a>
+  </div>
+  <div class="stats">
+    <div><small>Tokens launched</small><b id="sTokens">—</b><div class="sub" id="sTokensSub">&nbsp;</div></div>
+    <div><small>24h volume</small><b id="sVol">—</b><div class="sub" id="sVolSub">&nbsp;</div></div>
+    <div><small>Holders</small><b id="sHolders">—</b><div class="sub" id="sHoldersSub">&nbsp;</div></div>
+  </div>
+  <section class="ours" id="ours" hidden>
+    <div class="ours__h"><div><h2>Launched on ZERAVYN</h2><p id="oursSub">Tokens launched from this launchpad. Open one for its live chart, trades, creator fees and burns.</p></div><span class="ours__n" id="oursN"></span></div>
+    <div class="cards" id="oursList"></div>
+  </section>
+  <div class="tools">
+    <div class="tabs" role="group" aria-label="Board">
+      <button type="button" data-k="trending" aria-pressed="true">Trending</button>
+      <button type="button" data-k="new" aria-pressed="false">New</button>
+      <button type="button" data-k="graduating" aria-pressed="false">Graduating</button>
+      <button type="button" data-k="graduated" aria-pressed="false">Graduated</button>
+      <button type="button" data-k="volume" aria-pressed="false">Top volume</button>
+      <button type="button" data-k="holders" aria-pressed="false">Holders</button>
+    </div>
+    <label class="search"><img src="/assets/brand/mark.png?v=4" alt=""><input id="q" type="search" placeholder="Search name or ticker" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+    <div class="view-toggle" role="group" aria-label="Layout"><button type="button" data-view="rows" aria-pressed="false">Rows</button><button type="button" data-view="cards" aria-pressed="true">Cards</button></div>
+  </div>
+  <p class="note-line">Not ZERAVYN bundles — this is the whole Elysium market, launched through Montra. HYPE pairs only.</p>
+  <p class="count-line" id="countLine">&nbsp;</p>
+  <div id="list"></div>
+  <div class="more"><button class="btn btn--ghost" id="more" type="button" hidden>Load more</button></div>
+</div></main>
+<script type="module" src="/assets/js/pages/discover.js"></script>
+</body></html>
