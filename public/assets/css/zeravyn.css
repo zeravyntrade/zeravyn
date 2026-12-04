@@ -909,7 +909,7 @@ button.top__px small{text-transform:uppercase}
 .xvb{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--mint);white-space:nowrap;vertical-align:middle}
 .xvb svg{width:13px;height:13px;flex:none;color:var(--mint)}
 a.xvb:hover{color:#c8fff2}
-.drop__me .xvb{margin-top:3px}
+.drop__me .xvb{margin-top:4px;align-self:flex-start}
 .agc__own{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--text-muted);display:flex;align-items:center;gap:6px}
 .xl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .xl .prof__x{flex:1;min-width:180px}

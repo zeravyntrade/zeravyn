@@ -187,6 +187,14 @@ function footerHtml() {
   </footer>`;
 }
 
+// zeravyn.trade/<any page>#profile or #verify-x=<handle> opens the profile form (at the X step), once a wallet is connected
+function deepProfile() {
+  const m = /^#(profile|verify-x(?:=([A-Za-z0-9_]{1,15}))?)$/.exec(location.hash);
+  if (!m) return;
+  const go = () => { if (!wallet.address) return false; history.replaceState(null, "", location.pathname + location.search); openProfileModal({ xHandle: m[2] || "" }); return true; };
+  setTimeout(() => { if (go()) return; const off = wallet.on(() => { if (go()) off(); }); openWalletModal(); }, 1200);
+}
+addEventListener("load", deepProfile);
 export function mountShell({ footer = true } = {}) {
   if (APP) return mountApp();
   document.body.insertAdjacentHTML("afterbegin", ICO_DEFS + headerHtml());
@@ -504,7 +512,7 @@ export async function squarePic(file) {
   if (!url.startsWith("data:image/webp")) url = c.toDataURL("image/jpeg", 0.88);
   return url;
 }
-export async function openProfileModal({ first = false } = {}) {
+export async function openProfileModal({ first = false, xHandle = "" } = {}) {
   if (!wallet.address) return openWalletModal();
   const addr = wallet.address.toLowerCase();
   const p = (await getProfile(addr, true)) || {};
@@ -586,6 +594,8 @@ export async function openProfileModal({ first = false } = {}) {
     };
   };
   paintX();
+  // opened from a link like zeravyn.trade/app#verify-x=handle: straight to the X step with the handle filled in
+  if (xHandle && !p.xVerified && $("#pfXH", m)) { $("#pfXH", m).value = xHandle; $("#pfXGo", m).click(); }
   const pick = () => $("#pfFile", m).click();
   $("#pfPic", m).onclick = pick; $("#pfUp", m).onclick = pick;
   $("#pfRm", m).onclick = () => { pic = null; preview = null; paintPic(); };

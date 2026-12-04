@@ -6,22 +6,58 @@
       "date": "2026-12-04",
       "title": "An agent published, launched and running: VAELYN",
       "text": "Published from Agent Trade with Claude Haiku 5.5 as its brain, then its token launched from the agent page: 2% tax, a 5 s anti-snipe window, 0.5% of every trade to buyback and burn, the creator fee to the agent wallet. Funded with 0.05 HYPE and started; its first decision skipped a token the AI read as watch.",
-      "links": [["Agent page", "/a/vaelyn"], ["$VAELYN", "/app/t/0x660c51F88FE103969c6508B597A86cB2d56f4187"]],
+      "links": [
+        [
+          "Agent page",
+          "/a/vaelyn"
+        ],
+        [
+          "$VAELYN",
+          "/app/t/0x660c51F88FE103969c6508B597A86cB2d56f4187"
+        ]
+      ],
       "txs": [
-        ["Launch of $VAELYN, one transaction", "0xb815134d9ff7e39a72d0af54c6ee132360878d4e91d9d409dea5cf751e95da54"],
-        ["Its burn contract deployed by the keeper", "0xf6c494d5d3c7aab80217e59cfd95bfc2f9cbab4abd170002b68ecabc141c3ecd"],
-        ["0.05 HYPE into the agent wallet", "0xa01ca2a03e2858fc0a5e2494d77f1accb42574f0c30cce69a61dc330f72d80b1"]
+        [
+          "Launch of $VAELYN, one transaction",
+          "0xb815134d9ff7e39a72d0af54c6ee132360878d4e91d9d409dea5cf751e95da54"
+        ],
+        [
+          "Its burn contract deployed by the keeper",
+          "0xf6c494d5d3c7aab80217e59cfd95bfc2f9cbab4abd170002b68ecabc141c3ecd"
+        ],
+        [
+          "0.05 HYPE into the agent wallet",
+          "0xa01ca2a03e2858fc0a5e2494d77f1accb42574f0c30cce69a61dc330f72d80b1"
+        ]
       ]
     },
     {
       "date": "2026-12-04",
       "title": "A second agent, thinking with DeepSeek: NOXAEL",
       "text": "A different owner wallet, DeepSeek V4.1 Flash as the brain, faster rules (tokens under 30 minutes, take profit 25%, stop loss 15%). Its token: 3% tax, 1% of every trade to buyback and burn.",
-      "links": [["Agent page", "/a/noxael"], ["$NOXAEL", "/app/t/0x7320E7029220385a6B2d332C71dFF99FC0731FB8"]],
+      "links": [
+        [
+          "Agent page",
+          "/a/noxael"
+        ],
+        [
+          "$NOXAEL",
+          "/app/t/0x7320E7029220385a6B2d332C71dFF99FC0731FB8"
+        ]
+      ],
       "txs": [
-        ["Launch of $NOXAEL, one transaction", "0xf40a5398a28f0bc13e530547dc72d2e0ee4656e1facc1daa623a38ca6b848654"],
-        ["Its burn contract deployed by the keeper", "0x7f6a9ba1760a4a3aae8f601c1f52cc9e8fd48a2cf07feb8a1e38278a98c8c654"],
-        ["0.05 HYPE into the agent wallet", "0x2e342f008713278534c7faf8d9ec5c320b09f70caf8715603acf4a8d3f4a4ed4"]
+        [
+          "Launch of $NOXAEL, one transaction",
+          "0xf40a5398a28f0bc13e530547dc72d2e0ee4656e1facc1daa623a38ca6b848654"
+        ],
+        [
+          "Its burn contract deployed by the keeper",
+          "0x7f6a9ba1760a4a3aae8f601c1f52cc9e8fd48a2cf07feb8a1e38278a98c8c654"
+        ],
+        [
+          "0.05 HYPE into the agent wallet",
+          "0x2e342f008713278534c7faf8d9ec5c320b09f70caf8715603acf4a8d3f4a4ed4"
+        ]
       ]
     },
     {
@@ -30,11 +66,26 @@
       "text": "A third wallet bought and sold $NOXAEL through Montra's router from the trade page, twice: the quote, the slippage floor, the approval and the sell all from the visitor's own wallet. The creator fee came to 2.6% of the volume, as the tax tier says.",
       "links": [],
       "txs": [
-        ["Buy 0.01 HYPE", "0x08a3fcbe90583007cc0ab2a6d1b65b6b07111f92b180b67465c84d6117721277"],
-        ["Approve the router (once)", "0x37cc39ae2fd3c35256f725e4d7f543e7296ffad587511764f15932a41f020329"],
-        ["Sell all", "0x4989596a1239cdc5c665140ffb44876a5e8f11203e38384adff807b468e8cab2"],
-        ["Buy 0.03 HYPE", "0x583b5f233e8e7539f8a0af63a11b606f2587cd001536213aed65b90c6161eb95"],
-        ["Sell all", "0x6026b6c0a77e64c22a4064811d31524cfa3d1315ab6dd6ec7adbe67c38398966"]
+        [
+          "Buy 0.01 HYPE",
+          "0x08a3fcbe90583007cc0ab2a6d1b65b6b07111f92b180b67465c84d6117721277"
+        ],
+        [
+          "Approve the router (once)",
+          "0x37cc39ae2fd3c35256f725e4d7f543e7296ffad587511764f15932a41f020329"
+        ],
+        [
+          "Sell all",
+          "0x4989596a1239cdc5c665140ffb44876a5e8f11203e38384adff807b468e8cab2"
+        ],
+        [
+          "Buy 0.03 HYPE",
+          "0x583b5f233e8e7539f8a0af63a11b606f2587cd001536213aed65b90c6161eb95"
+        ],
+        [
+          "Sell all",
+          "0x6026b6c0a77e64c22a4064811d31524cfa3d1315ab6dd6ec7adbe67c38398966"
+        ]
       ]
     },
     {
@@ -43,24 +94,67 @@
       "text": "NOXAEL's creator fee goes to a split locked at launch: 61.54% to the agent wallet, 38.46% to the token's burn contract. Once its share passed 0.002 HYPE, the running agent moved the fee from Montra into the split and took its share, 0.00206 HYPE, as trading capital. No one else signed.",
       "links": [],
       "txs": [
-        ["distribute(): Montra's fee into the split", "0x1317c2fb2e60dc960208152e84d897d49d3ca20a938ac37e17ef4477734793ac"],
-        ["collect(): 0.00206 HYPE to the agent wallet", "0x6c8497ff6222c613ce18da2e8e63901263d05e75324b91f14098dd82783b1ac8"]
+        [
+          "distribute(): Montra's fee into the split",
+          "0x1317c2fb2e60dc960208152e84d897d49d3ca20a938ac37e17ef4477734793ac"
+        ],
+        [
+          "collect(): 0.00206 HYPE to the agent wallet",
+          "0x6c8497ff6222c613ce18da2e8e63901263d05e75324b91f14098dd82783b1ac8"
+        ]
       ]
     },
     {
       "date": "2026-12-04",
       "title": "A token's own buyback and burn ran",
       "text": "$NOXAEL's burn contract collected its share of the creator fee, bought $NOXAEL in its own pool and burned all of it: 29,485.8 $NOXAEL for 0.001288 HYPE. The keeper only starts the run; it cannot take the HYPE out.",
-      "links": [["$NOXAEL burn record", "/app/t/0x7320E7029220385a6B2d332C71dFF99FC0731FB8"]],
+      "links": [
+        [
+          "$NOXAEL burn record",
+          "/app/t/0x7320E7029220385a6B2d332C71dFF99FC0731FB8"
+        ]
+      ],
       "txs": [
-        ["Buyback and burn, run 1", "0xeb45dfb5b45051d8e2b31f7b7db2bba9b956565d08fc7364e1608905d972e569"]
+        [
+          "Buyback and burn, run 1",
+          "0xeb45dfb5b45051d8e2b31f7b7db2bba9b956565d08fc7364e1608905d972e569"
+        ]
       ]
+    },
+    {
+      "date": "2026-12-04",
+      "title": "An X account verified on a profile",
+      "text": "The ZERAVYN wallet linked @zeravyntrade: the code from ZERAVYN posted from that account, the post read back by the server without an X API key, and the link signed by the wallet. The verified mark now shows next to the wallet.",
+      "links": [
+        [
+          "The post on X",
+          "https://x.com/zeravyntrade/status/2128760929433391600"
+        ],
+        [
+          "How it works",
+          "/docs/agent-trade#app"
+        ]
+      ],
+      "txs": []
     },
     {
       "date": "2026-12-04",
       "title": "On npm, from the zeravyn account",
       "text": "The command line and the SDK read the same public routes as the app. Installed fresh from the registry and run: Hyperintelligence reads, Launch Intelligence, agents and the verified contracts.",
-      "links": [["zeravyn (CLI)", "https://www.npmjs.com/package/zeravyn"], ["@zeravyn/sdk", "https://www.npmjs.com/package/@zeravyn/sdk"], ["Source on GitHub", "https://github.com/zeravyntrade/zeravyn/tree/main/packages"]],
+      "links": [
+        [
+          "zeravyn (CLI)",
+          "https://www.npmjs.com/package/zeravyn"
+        ],
+        [
+          "@zeravyn/sdk",
+          "https://www.npmjs.com/package/@zeravyn/sdk"
+        ],
+        [
+          "Source on GitHub",
+          "https://github.com/zeravyntrade/zeravyn/tree/main/packages"
+        ]
+      ],
       "txs": []
     }
   ]
