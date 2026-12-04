@@ -1,7 +1,7 @@
 {
- "at": "2026-12-03T17:28:08.638Z",
+ "at": "2026-12-04T05:52:42.366Z",
  "base": "https://zeravyn.trade",
- "seconds": 400,
+ "seconds": 410,
  "total": 119,
  "passed": 119,
  "failed": 0,
@@ -138,7 +138,7 @@
    "group": "api",
    "name": "/api/hype price",
    "ok": true,
-   "detail": "$65.6865"
+   "detail": "$62.2495"
   },
   {
    "group": "api",
@@ -150,7 +150,7 @@
    "group": "api",
    "name": "/api/stats (Montra totals)",
    "ok": true,
-   "detail": "173638 tokens"
+   "detail": "178754 tokens"
   },
   {
    "group": "api",
@@ -198,13 +198,13 @@
    "group": "api",
    "name": "/api/token quote: buy 0.1 HYPE",
    "ok": true,
-   "detail": "9265 tokens"
+   "detail": "6036 tokens"
   },
   {
    "group": "api",
    "name": "/api/token quote: sell 1,000 tokens",
    "ok": true,
-   "detail": "0.010577 HYPE"
+   "detail": "0.015977 HYPE"
   },
   {
    "group": "api",
@@ -222,25 +222,25 @@
    "group": "api",
    "name": "/api/roadmap (4 phases, live/cooking/planned)",
    "ok": true,
-   "detail": "First Light 13/17 · Lift-off 0/5 · The Six Wings 0/5 · Ascension 0/4"
+   "detail": "First Light 13/17 · Lift-off 0/5 · The Six Wings 1/5 · Ascension 0/4"
   },
   {
    "group": "api",
    "name": "/api/intel/feed (scored launches)",
    "ok": true,
-   "detail": "150 tokens, top $CROOC 66"
+   "detail": "150 tokens, top $BNH 62"
   },
   {
    "group": "api",
    "name": "/api/intel/<ca> (score with its reasons)",
    "ok": true,
-   "detail": "$CROOC 66 Good, 2 reasons"
+   "detail": "$BNH 52 Mixed, 3 reasons"
   },
   {
    "group": "api",
    "name": "/api/intel/<ca>/ai (signal is buy, watch or avoid; never buy against the rules)",
    "ok": true,
-   "detail": "watch (AI)"
+   "detail": "avoid (AI)"
   },
   {
    "group": "api",
@@ -264,7 +264,7 @@
    "group": "api",
    "name": "/api/token candles 1h",
    "ok": true,
-   "detail": "145 candles"
+   "detail": "90 candles"
   },
   {
    "group": "api",
@@ -396,7 +396,7 @@
    "group": "chain",
    "name": "launch with a 0.01 HYPE first buy",
    "ok": true,
-   "detail": "as a funded wallet → token 0x5cAD4Ac2E00934139B79Ce9D32133e73518a5C07"
+   "detail": "as a funded wallet → token 0x4CF1A00df43cBDCa93F346bCCa62a90eFb3dCab1"
   },
   {
    "group": "chain",
@@ -432,13 +432,13 @@
    "group": "chain",
    "name": "creator-fee claim simulates as the real recipient",
    "ok": true,
-   "detail": "LONGCAT: 38.251791498776799404 HYPE claimable"
+   "detail": "LONGCAT: 17.09162062055024141 HYPE claimable"
   },
   {
    "group": "chain",
    "name": "Elysium is producing blocks",
    "ok": true,
-   "detail": "16393462 → 16393490"
+   "detail": "16823200 → 16823227"
   },
   {
    "group": "browser",
@@ -670,7 +670,7 @@
   },
   {
    "group": "browser",
-   "name": "all internal links answer (194)",
+   "name": "all internal links answer (196)",
    "ok": true,
    "detail": ""
   },
@@ -678,25 +678,25 @@
    "group": "browser",
    "name": "launch flow end to end",
    "ok": true,
-   "detail": "wallet got 1 tx to the factory, value 0.0 HYPE; replayed as eth_call → token 0x8bc6905Dc539326bB5872a96926E504DfAf3af14"
+   "detail": "wallet got 1 tx to the factory, value 0.0 HYPE; replayed as eth_call → token 0xce26Ae17d27B7baFf99314ddbe91B9Ee18E12D96"
   },
   {
    "group": "browser",
    "name": "launch flow end to end with a 0.001 HYPE first buy",
    "ok": true,
-   "detail": "wallet got 1 tx to the factory, value 0.001 HYPE; replayed as eth_call → token 0x1652ae80E669cA82fd7344cAb07E1c9af6176B5D"
+   "detail": "wallet got 1 tx to the factory, value 0.001 HYPE; replayed as eth_call → token 0x5628436fBFaeb9eD1Ff5194C5DdE596D713616Af"
   },
   {
    "group": "browser",
    "name": "launch flow with a creator-fee split (you 40 · wallet 40 · holders 20)",
    "ok": true,
-   "detail": "feeRecipients [you, wallet, holders], feeShares [4000, 4000, 2000]; a 90% split is refused; replayed as eth_call → token 0xad239C9a7544910702074d441908CF840439e8e6"
+   "detail": "feeRecipients [you, wallet, holders], feeShares [4000, 4000, 2000]; a 90% split is refused; replayed as eth_call → token 0x0829B660D5Bb9faE8BFa6B7BfF576BA443f2489C"
   },
   {
    "group": "browser",
    "name": "launch flow with buyback & burn 0.5% and the token page as website",
    "ok": true,
-   "detail": "split [you 68.75%, burner 0xBB69…eB58 31.25%] = 0.5% of volume; website zeravyn.trade/t/0x8441…ae7E; replayed as eth_call → that token"
+   "detail": "split [you 68.75%, burner 0x044e…E102 31.25%] = 0.5% of volume; website zeravyn.trade/t/0x9957…AA35; replayed as eth_call → that token"
   },
   {
    "group": "browser",
@@ -714,7 +714,7 @@
    "group": "browser",
    "name": "discover search finds tokens",
    "ok": true,
-   "detail": "48 results"
+   "detail": "52 results"
   },
   {
    "group": "browser",
@@ -726,7 +726,7 @@
    "group": "browser",
    "name": "trade page: chart, quote, buy builds the router swap",
    "ok": true,
-   "detail": "quote 9,175 $UNSEEN, swapExactIn 0.1 HYPE, min out after 3% slippage"
+   "detail": "quote 5,980 $LONGCAT, swapExactIn 0.1 HYPE, min out after 3% slippage"
   },
   {
    "group": "browser",

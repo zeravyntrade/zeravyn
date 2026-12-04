@@ -890,3 +890,16 @@ button.top__px small{text-transform:uppercase}
 .bar__wallet .lbl__n{display:inline-flex;align-items:center;gap:6px}
 .bar__wallet .lbl__n .offm{margin-left:0}
 .top__px b i,#dropBal i.usd{font-style:normal;color:var(--text-muted)}
+/* the AI brain picker (Agent Trade rules) and the brain mark on agent pages */
+.bpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bpick__o{position:relative;display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--keyline);background:#000403;cursor:pointer;transition:border-color .15s,background .15s}
+.bpick__o:hover{border-color:#2f7d70}
+.bpick__o input{position:absolute;opacity:0;pointer-events:none}
+.bpick__o img{flex:none;width:22px;height:22px}
+.bpick__o span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bpick__o b{font-size:12.5px;font-weight:600;color:var(--text-strong);line-height:1.2}
+.bpick__o small{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint)}
+.bpick__o:has(input:checked){border-color:var(--mint);background:#04221d;box-shadow:inset 0 0 0 1px var(--mint),0 0 18px #97fce41f}
+.bpick__o:has(input:focus-visible){outline:2px solid var(--mint);outline-offset:2px}
+.brainmark{display:inline-flex;align-items:center;gap:7px}
+.brainmark img{width:15px;height:15px;flex:none}

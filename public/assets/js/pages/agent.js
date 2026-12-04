@@ -12,6 +12,16 @@ const { ethers } = window;
 const EXPLORER = "https://elysium.kinetiq.xyz/explorer";
 const ROUTER = "0xc6E9a8E1a99023B67067B8A3605403b8d7B3A157";
 const SERIOUS = ["creatorSold", "creatorHeavy", "whale", "sniped", "dead", "dumping"];
+const CLAIM_MIN = ethers.parseEther("0.002"); // the agent's share must reach this before a claim is worth its gas
+// a hiccup in the RPC while waiting must not turn a mined transaction into an error (a buy would go unrecorded):
+// ask for the receipt again, from our own RPC, for up to two minutes
+async function mined(t) {
+  for (let i = 0; i < 60; i++) {
+    try { const rc = await provider.getTransactionReceipt(t.hash); if (rc) return rc; } catch {}
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  throw new Error(`The transaction was sent, but no receipt came back in two minutes: ${t.hash}`);
+}
 const GAS_RESERVE = "0.01";            // HYPE the agent never spends on a buy: it pays for its own sells and approvals
 const TICK_MS = 12_000;
 const CONF = { low: 0, medium: 1, high: 2 };
@@ -197,7 +207,7 @@ async function buy(e, r, per) {
   const gas = await router.swapExactIn.estimateGas(args, { value: per });
   const t = await router.swapExactIn(args, { value: per, gasLimit: (gas * 13n) / 10n });
   addLog("info", `Buying $${esc(sym)} with ${fmtH(per)}…`, t.hash);
-  const rc = await t.wait();
+  const rc = await mined(t);
   if (rc?.status !== 1) throw new Error(`The buy of $${sym} reverted. Nothing was traded.`);
   const after = await tok.balanceOf(S.agent.address);
   // what the position sells for right after the buy: take profit and stop loss count from here, so the buy and sell tax alone never trigger them
@@ -216,7 +226,7 @@ async function sell(p, why) {
   if ((await tok.allowance(S.agent.address, ROUTER)) < amt) {
     const a = await tok.approve(ROUTER, ethers.MaxUint256);
     addLog("info", `Letting Montra's router sell $${esc(p.symbol)} (once per token).`, a.hash);
-    const arc = await a.wait();
+    const arc = await mined(a);
     if (arc?.status !== 1) throw new Error("The approval reverted.");
   }
   const out = await quote(p.ca, false, amt);
@@ -225,7 +235,7 @@ async function sell(p, why) {
   const gas = await router.swapExactIn.estimateGas(args);
   const t = await router.swapExactIn(args, { gasLimit: (gas * 13n) / 10n });
   addLog("info", `Selling $${esc(p.symbol)}: ${esc(why)}…`, t.hash);
-  const rc = await t.wait();
+  const rc = await mined(t);
   if (rc?.status !== 1) throw new Error(`The sell of $${p.symbol} reverted. Nothing was traded.`);
   const got = swappedOut(router, rc, out);
   const pnl = (wei(got) / wei(p.cost) - 1) * 100;
@@ -267,9 +277,11 @@ async function tryEntry() {
   if (BigInt(st.spent) + per > ethers.parseEther(String(R.dailyCap))) return note("cap", `Daily limit reached: ${fmtH(st.spent)} of ${R.dailyCap} HYPE spent today. It resumes at 00:00 UTC.`);
   const feed = await apiT(`/api/intel/feed?view=${R.onlyZeravyn ? "zeravyn" : "score"}`);
   const held = new Set(st.positions.map((p) => p.ca.toLowerCase()));
+  // never its own token: the agent trades the market, it does not buy what its creator fee comes from
+  const own = String(PUB.rec?.token?.ca || "").toLowerCase();
   const now = Date.now();
   const c = feed.entries.find((e) => e.score >= R.minScore && CONF[e.confidence] >= CONF[R.confidence]
-    && (!e.launchedAt || (now - e.launchedAt) / 60_000 <= R.maxAgeMin) && !held.has(e.address.toLowerCase())
+    && (!e.launchedAt || (now - e.launchedAt) / 60_000 <= R.maxAgeMin) && !held.has(e.address.toLowerCase()) && e.address.toLowerCase() !== own
     && !((st.cool[e.address.toLowerCase()] || 0) > now) && !e.flags.some((f) => SERIOUS.includes(f)) && (!R.onlyZeravyn || e.zeravyn));
   dbg("candidate", c ? `${c.symbol} ${c.score}` : "none", "of", feed.entries.length);
   if (!c) return;
@@ -307,8 +319,31 @@ async function tick() {
   } catch (e) { note("tick", esc(friendly(e))); }
   finally { S.busy = false; dbg("tick end"); save(); paintWallet(); paintPositions(); }
 }
+/* one tab drives the agent: a Web Lock held while it runs, so a second tab can neither start it nor trade beside it */
+const RUN_LOCK = (a) => `zeravyn.agent.run.${a.toLowerCase()}`;
+const ELSEWHERE = "This agent is running in another tab. Use that tab, or stop it there first.";
+let releaseRun = null;
+const takeRunLock = (a) => !navigator.locks ? Promise.resolve(true) : new Promise((res) => {
+  navigator.locks.request(RUN_LOCK(a), { ifAvailable: true }, (l) => { if (!l) return res(false); res(true); return new Promise((r) => { releaseRun = r; }); });
+});
+async function runningElsewhere() {
+  if (S.running || !S.agent || !navigator.locks?.query) return false;
+  try { return (await navigator.locks.query()).held.some((l) => l.name === RUN_LOCK(S.agent.address)); } catch { return false; }
+}
+// a tab that is not running follows the one that is: its positions, log and rules update when another tab saves them
+addEventListener("storage", (e) => {
+  if (!S.agent || S.running || !e.newValue) return;
+  try {
+    if (e.key === LS.state(S.agent.address)) { S.state = { ...S.state, ...JSON.parse(e.newValue) }; paintWallet(); paintPositions(); paintLog(); }
+    else if (e.key === LS.rules(S.agent.address)) { S.rules = { ...DEFAULT_RULES, ...JSON.parse(e.newValue) }; if (!$("#rules")?.contains(document.activeElement)) paintRules(); }
+  } catch {}
+});
 async function start() {
-  if (!S.agent) return;
+  if (!S.agent || S.running || S.starting) return;
+  S.starting = true;
+  const got = await takeRunLock(S.agent.address).finally(() => { S.starting = false; });
+  if (!got) return toast(ELSEWHERE, true);
+  if (!S.agent) { releaseRun?.(); releaseRun = null; return; }
   S.running = true;
   const brain = (BRAINS.find((b) => b.id === S.rules.brain) || BRAINS[0]).label;
   addLog("info", `Agent on: ${S.rules.perBuy} HYPE per buy, score ${S.rules.minScore}+, take profit ${S.rules.tp}%, stop loss ${S.rules.sl}%${S.rules.aiCheck ? `, thinking with ${brain} before every buy` : ", Hyperintelligence rules only"}.`);
@@ -322,13 +357,17 @@ function stop(log = true) {
   if (!S.running) return;
   S.running = false;
   clearInterval(S.timer); S.timer = null;
+  releaseRun?.(); releaseRun = null;
   try { S.wake?.release(); } catch {}
   if (log && S.state) addLog("info", "Agent off. Open positions stay in the agent wallet.");
   paintWallet();
-  flushLog(true);
+  // the public page hears "stopped" first; then, with another wallet connected, the agent locks
+  const sent = flushLog(true);
+  if (log && ownerAway()) sent.finally(() => { if (!S.running && ownerAway()) lock("The agent stopped while another wallet is connected, so it locked itself."); });
 }
 // one action at a time with the engine: wait for the current tick, then run
 async function manual(fn) {
+  if (await runningElsewhere()) return toast(ELSEWHERE, true);
   if (S.busy) toast("The agent is finishing a trade; yours runs right after it.");
   while (S.busy) await new Promise((r) => setTimeout(r, 300));
   S.busy = true;
@@ -367,12 +406,14 @@ function paintWallet() {
   }
   const a = S.agent.address;
   const c = S.confirm;
+  // the box repaints on every balance and state change: keep what was typed in the amount field, and its focus
+  const was = $("#agAmt"), typed = was?.value || "", focused = !!was && document.activeElement === was;
   box.innerHTML = `
     <div class="row" style="justify-content:space-between"><div style="min-width:0"><small class="fstat">Agent wallet · owned by ${esc(short(S.owner))}</small><div class="addr">${esc(a)}</div></div>
       <div class="row"><button class="btn btn--sm btn--ghost" type="button" id="agCopy">Copy</button><a class="btn btn--sm btn--ghost" href="${EXPLORER}/address/${a}" target="_blank" rel="noopener">Explorer</a></div></div>
     ${kpis()}
     <div class="row" style="justify-content:space-between">
-      <span class="status${S.running ? " on" : ""}"><i></i>${S.running ? `Running · checks every ${TICK_MS / 1000} s while this page is open` : "Stopped"}</span>
+      <span class="status${S.running ? " on" : ""}"><i></i>${S.running ? `Running${S.away ? ` for ${esc(short(S.owner))} · another wallet is connected` : ""} · checks every ${TICK_MS / 1000} s while this page is open` : "Stopped"}</span>
       <div class="row">${S.running ? `<button class="btn btn--sm" type="button" id="agStop">Stop agent</button>` : `<button class="btn btn--sm btn--mint" type="button" id="agStart">Start agent</button>`}</div>
     </div>
     <div class="topup"><div class="input"><input id="agAmt" inputmode="decimal" placeholder="0.1" autocomplete="off"><span class="unit">HYPE</span></div><button class="btn btn--sm" type="button" id="agFund">Send from my wallet</button></div>
@@ -381,6 +422,9 @@ function paintWallet() {
       <button class="btn btn--sm btn--ghost" type="button" id="agWithdraw">${c === "withdraw" ? `Tap again: send ${S.bal != null ? fmtH(S.bal) : "the HYPE"} to ${esc(short(S.owner))}` : "Withdraw HYPE to my wallet"}</button>
       <button class="btn btn--sm btn--ghost" type="button" id="agLock">Lock</button>
     </div>`;
+  const amt = $("#agAmt");
+  if (typed) amt.value = typed;
+  if (focused) { amt.focus(); amt.setSelectionRange(amt.value.length, amt.value.length); }
   $("#agCopy").onclick = () => copy(a, "Agent address copied");
   $("#agStart")?.addEventListener("click", start);
   $("#agStop")?.addEventListener("click", () => stop());
@@ -428,14 +472,14 @@ function paintRules() {
   const R = S.rules;
   const inp = ([k, label, min, max, hint]) => `<div class="field"><label for="r_${k}">${label}</label><div class="input"><input id="r_${k}" name="${k}" inputmode="decimal" value="${esc(R[k])}" data-min="${min}" data-max="${max}"></div>${hint ? `<p class="hint">${hint}</p>` : ""}</div>`;
   f.innerHTML = `
+    <div class="field"><label>AI brain</label><div class="bpick" role="radiogroup" aria-label="AI brain">${BRAINS.map((x) => `<label class="bpick__o"><input type="radio" name="brain" value="${esc(x.id)}"${(R.brain || "claude") === x.id ? " checked" : ""}><img src="/assets/img/brains/${esc(x.id)}.svg" alt="" width="22" height="22"><span><b>${esc(x.label)}</b><small>${esc(x.maker)}</small></span></label>`).join("")}</div><p class="hint">The model that writes the AI read before each buy. ZERAVYN pays for it. The score and the safety rules are the same for every brain.</p></div>
+    <label class="check"><input type="checkbox" name="aiCheck"${R.aiCheck ? " checked" : ""}> Ask the AI brain before every buy</label>
     <div class="two">${inp(FIELDS[0])}${inp(FIELDS[1])}</div>
     ${inp(FIELDS[2])}
     <div class="two">${inp(FIELDS[3])}<div class="field"><label for="r_conf">Confidence at least</label><div class="input"><select id="r_conf" name="confidence">${["medium", "high", "low"].map((c) => `<option value="${c}"${R.confidence === c ? " selected" : ""}>${c === "low" ? "low (early reads)" : c}</option>`).join("")}</select></div></div></div>
     ${inp(FIELDS[4])}
     <div class="two">${inp(FIELDS[5])}${inp(FIELDS[6])}</div>
     <div class="two">${inp(FIELDS[7])}${inp(FIELDS[8])}</div>
-    <div class="field"><label for="r_brain">AI brain</label><div class="input"><select id="r_brain" name="brain">${BRAINS.map((x) => `<option value="${esc(x.id)}"${(R.brain || "claude") === x.id ? " selected" : ""}>${esc(x.label)} · ${esc(x.maker)}</option>`).join("")}</select></div><p class="hint">The model that writes the AI read before each buy. ZERAVYN pays for it. The score and the safety rules are the same for every brain.</p></div>
-    <label class="check"><input type="checkbox" name="aiCheck"${R.aiCheck ? " checked" : ""}> Ask the AI brain before every buy</label>
     <label class="check"><input type="checkbox" name="exitOnDanger"${R.exitOnDanger ? " checked" : ""}> Sell when a serious warning appears</label>
     <label class="check"><input type="checkbox" name="onlyZeravyn"${R.onlyZeravyn ? " checked" : ""}> Only tokens launched on ZERAVYN</label>
     <p class="hint hint--err" id="rulesErr" hidden></p>
@@ -479,7 +523,7 @@ async function fund() {
     const signer = await new ethers.BrowserProvider(wallet.provider).getSigner();
     const t = await signer.sendTransaction({ to: S.agent.address, value: ethers.parseEther(v) });
     addLog("info", `Sending ${esc(v)} HYPE from your wallet to the agent…`, t.hash);
-    const rc = await t.wait();
+    const rc = await mined(t);
     if (rc?.status !== 1) throw new Error("The transfer reverted.");
     addLog("info", `${esc(v)} HYPE arrived in the agent wallet.`, t.hash);
     $("#agAmt").value = "";
@@ -495,7 +539,7 @@ async function withdraw() {
   const opts = fee.maxFeePerGas != null ? { maxFeePerGas: maxFee, maxPriorityFeePerGas: fee.maxPriorityFeePerGas ?? 0n } : { gasPrice: maxFee };
   const t = await S.agent.sendTransaction({ to: S.owner, value, gasLimit: 21000n, ...opts });
   addLog("info", `Sending ${fmtH(value)} back to your wallet…`, t.hash);
-  const rc = await t.wait();
+  const rc = await mined(t);
   if (rc?.status !== 1) throw new Error("The transfer reverted.");
   addLog("info", `${fmtH(value)} is back in ${esc(short(S.owner))}.`, t.hash);
 }
@@ -505,7 +549,7 @@ async function sendTokens(p) {
   if (amt > 0n) {
     const t = await tok.transfer(S.owner, amt);
     addLog("info", `Sending ${fmtT(amt)} $${esc(p.symbol)} to your wallet…`, t.hash);
-    const rc = await t.wait();
+    const rc = await mined(t);
     if (rc?.status !== 1) throw new Error("The transfer reverted.");
   }
   close(p, { soldFor: null, reason: "sent to your wallet" });
@@ -546,7 +590,7 @@ async function loadPub() {
 function paintPub() {
   const box = $("#agPub");
   if (!box) return;
-  if (!S.agent) { box.innerHTML = `<p class="pub-note">Unlock your agent to publish it: a live public page at zeravyn.trade/a/&lt;name&gt; with every trade and the Hyperintelligence read behind it, and a token you can launch for it.</p>`; return; }
+  if (!S.agent) { $("#pubState").textContent = "a public page and its own token"; box.innerHTML = `<p class="pub-note">Unlock your agent to publish it: a live public page at zeravyn.trade/a/&lt;name&gt; with every trade and the Hyperintelligence read behind it, and a token you can launch for it.</p>`; return; }
   const r = PUB.rec;
   if (r && !PUB.editing) {
     $("#pubState").textContent = r.token ? "published · token live" : "published";
@@ -631,17 +675,18 @@ async function launchToken() {
 }
 // the signed log: new lines every 15 seconds, and a heartbeat every minute while the agent runs
 async function flushLog(force = false) {
-  const r = PUB.rec;
-  if (!r || !S.agent || PUB.busy) return;
+  // the record and the key are taken now: a lock right after this call clears both, and the last entries still go out
+  const r = PUB.rec, ag = S.agent, running = S.running;
+  if (!r || !ag || PUB.busy) return;
   const beatDue = Date.now() - PUB.lastBeat > 60_000;
   if (!PUB.outbox.length && !force && !(S.running && beatDue)) return;
   PUB.busy = true;
   const entries = PUB.outbox.splice(0, 40);
   try {
     const issued = new Date().toISOString();
-    const msg = logMsg({ agent: S.agent.address.toLowerCase(), entriesHash: await sha(JSON.stringify(entries)), running: S.running, issued });
-    const signature = await S.agent.signMessage(msg);
-    await api(`/api/agents/${r.slug}/log`, { method: "POST", body: JSON.stringify({ entries, running: S.running, issued, signature }) });
+    const msg = logMsg({ agent: ag.address.toLowerCase(), entriesHash: await sha(JSON.stringify(entries)), running, issued });
+    const signature = await ag.signMessage(msg);
+    await api(`/api/agents/${r.slug}/log`, { method: "POST", body: JSON.stringify({ entries, running, issued, signature }) });
     PUB.lastBeat = Date.now();
   } catch (e) {
     if (!/400|older|too old|not signed/i.test(String(e?.message))) PUB.outbox.unshift(...entries);
@@ -654,21 +699,43 @@ async function claimTokenFees() {
   if (!r?.token?.ca || Date.now() - PUB.lastClaim < 10 * 60_000) return;
   PUB.lastClaim = Date.now();
   const card = await apiT(`/api/token/${r.token.ca}`);
-  if (!card?.poolId || String(card.recipient || "").toLowerCase() !== S.agent.address.toLowerCase()) return;
+  if (!card?.poolId) return;
+  const me = S.agent.address.toLowerCase(), sym = esc(r.token.symbol || r.ticker);
   const lens = new ethers.Contract(LENS, ["function creatorClaimable(address hook,bytes32 poolId) view returns (uint256)"], provider);
-  const owed = await lens.creatorClaimable(HOOK, card.poolId);
-  if (owed < ethers.parseEther("0.002")) return;
-  const hook = new ethers.Contract(HOOK, ["function claim(bytes32 poolId,address to) returns (uint256)"], S.agent);
-  const t = await hook.claim(card.poolId, S.agent.address);
-  const rc = await t.wait();
+  const atHook = await lens.creatorClaimable(HOOK, card.poolId);
+  // the creator fee paid straight to the agent wallet
+  if (String(card.recipient || "").toLowerCase() === me) {
+    if (atHook < CLAIM_MIN) return;
+    const hook = new ethers.Contract(HOOK, ["function claim(bytes32 poolId,address to) returns (uint256)"], S.agent);
+    const t = await hook.claim(card.poolId, S.agent.address);
+    const rc = await mined(t);
+    if (rc?.status !== 1) throw new Error("The claim reverted.");
+    return addLog("claim", `Collected ${fmtH(atHook)} of $${sym} creator fees as trading capital.`, t.hash);
+  }
+  // paid through a split (buyback and burn on): the split pulls the fee from Montra, then the agent takes its own share
+  const sp = card.splitter, i = (sp?.recipients || []).findIndex((x) => String(x).toLowerCase() === me);
+  if (!sp?.address || i < 0) return;
+  const split = new ethers.Contract(sp.address, ["function owed(address) view returns (uint256)", "function distribute() returns (uint256)", "function collect(address to,uint256 amount) returns (uint256)"], S.agent);
+  const share = BigInt(sp.shares[i]);
+  if ((atHook * share) / 10000n + (await split.owed(S.agent.address)) < CLAIM_MIN) return;
+  if (atHook > 0n) { const d = await split.distribute(); const drc = await mined(d); if (drc?.status !== 1) throw new Error("Moving the fee into the split reverted."); }
+  const owed = await split.owed(S.agent.address);
+  if (owed === 0n) return;
+  const t = await split.collect(S.agent.address, owed);
+  const rc = await mined(t);
   if (rc?.status !== 1) throw new Error("The claim reverted.");
-  addLog("claim", `Collected ${fmtH(owed)} of $${esc(r.token.symbol || r.ticker)} creator fees as trading capital.`, t.hash);
+  const pct = (Number(share) / 100).toFixed(2);
+  addLog("claim", `Collected ${fmtH(owed)} of $${sym} creator fees (its ${pct}% of the split) as trading capital.`, t.hash);
 }
 
 /* ------------------------------------------------------------------ boot */
+// a running agent keeps trading when another wallet is connected: its key lives in this tab and never needed the
+// connected wallet after the unlock. A stopped agent locks, so the next person at this browser has to sign again.
+const ownerAway = () => !!S.agent && (!wallet.address || wallet.address.toLowerCase() !== S.owner.toLowerCase());
 wallet.on(() => {
-  if (S.agent && (!wallet.address || wallet.address.toLowerCase() !== S.owner.toLowerCase())) lock("Your wallet changed, so the agent locked itself.");
-  else paintWallet();
+  if (!ownerAway()) { S.away = false; return paintWallet(); }
+  if (S.running) { if (!S.away) toast(`Another wallet is connected. The agent keeps running for ${short(S.owner)} in this tab.`); S.away = true; return paintWallet(); }
+  lock("Your wallet changed, so the agent locked itself.");
 });
 addEventListener("beforeunload", (e) => { if (S.running) { e.preventDefault(); e.returnValue = ""; } });
 (async () => {
@@ -679,6 +746,7 @@ addEventListener("beforeunload", (e) => { if (S.running) { e.preventDefault(); e
   // positions keep their value fresh on screen even when the agent is stopped
   setInterval(async () => {
     if (!S.agent || S.running || S.busy || document.hidden || !S.state.positions.length) return;
+    if (await runningElsewhere()) return;
     for (const p of S.state.positions) { try { const held = await new ethers.Contract(p.ca, ERC20, provider).balanceOf(S.agent.address); if (held > 0n) { const out = await quote(p.ca, false, held); p.value = out.toString(); p.pnl = (wei(out) / wei(p.cost) - 1) * 100; } } catch {} }
     await refreshBalance(); save(); paintWallet(); paintPositions();
   }, 20_000);

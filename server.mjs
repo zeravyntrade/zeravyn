@@ -10,7 +10,7 @@ import { readFile, writeFile, stat, mkdir } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
-import { JsonRpcProvider, Interface, getAddress, isAddress, formatEther, Network, AbiCoder, keccak256 } from "ethers";
+import { JsonRpcProvider, Contract, Interface, getAddress, isAddress, formatEther, Network, AbiCoder, keccak256 } from "ethers";
 import { makeIntel } from "./lib/intel.mjs";
 import { makeProfiles } from "./lib/profiles.mjs";
 import { makeLaunchIntel } from "./lib/launchintel.mjs";
@@ -564,6 +564,12 @@ async function recordLaunch(tx) {
   list.unshift(rec);
   await mkdir(DATA, { recursive: true });
   await writeFile(LAUNCHES, JSON.stringify(list, null, 2));
+  // an agent's token links itself here: the receipt proves who launched it, so a slow Montra index cannot leave it unlinked
+  try {
+    const sym = await rpc((p) => new Contract(rec.token, ["function symbol() view returns (string)"], p).symbol());
+    const a = await agents.linkLaunch({ creator: rec.creator, token: rec.token, symbol: sym });
+    if (a) rec.agent = a.slug;
+  } catch {}
   return rec;
 }
 

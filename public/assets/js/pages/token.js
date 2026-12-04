@@ -738,7 +738,10 @@ function applyLink() {
     if (/^\d{1,4}(\.\d{1,6})?$/.test(a) && Number(a) > 0) { exact = null; $("#amt").value = a; requote(); }
   }
   if (LINK.get("src") === "tg" && (sd === "buy" || sd === "sell"))
-    $(".tk-head").insertAdjacentHTML("beforebegin", `<div class="notice" style="margin-bottom:18px"><b style="color:var(--mint)">Opened from the ZERAVYN bot.</b> Check the amount on the right, then press ${sd === "buy" ? "Buy" : "Sell"} and confirm in your wallet. Nothing happens until you sign.</div>`);
+    $(".tk-head").insertAdjacentHTML("beforebegin", `<div class="notice" style="margin-bottom:18px"><b style="color:var(--mint)">Opened from the ZERAVYN bot.</b> Check the amount in the trade panel, then press ${sd === "buy" ? "Buy" : "Sell"} and confirm in your wallet. Nothing happens until you sign.</div>`);
+  // on a phone the trade panel sits under the chart: bring it into view, since that is what the link was opened for
+  if ((sd === "buy" || sd === "sell") && matchMedia("(max-width:1100px)").matches)
+    setTimeout(() => { const el = $(".side-col"); if (el) scrollTo({ top: el.getBoundingClientRect().top + scrollY - 76, behavior: "smooth" }); }, 600);
 }
 // a sell share needs the balance: filled once the wallet's balance is known
 function applyLinkPct() {

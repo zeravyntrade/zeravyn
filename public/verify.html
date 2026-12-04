@@ -53,6 +53,19 @@
 .term pre{margin:0;padding:18px 18px 20px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.75;color:var(--text-body)}
 .term pre .c{color:var(--text-faint)}
 .term pre .p{color:var(--mint)}
+.lts{display:grid;gap:0;border:1px solid var(--keyline);background:linear-gradient(180deg,#021411,#000604 70%)}
+.lt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px 28px;padding:20px 22px;border-bottom:1px solid var(--hairline)}
+.lt:last-child{border-bottom:0}
+.lt small{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mint)}
+.lt h3{font-family:var(--display);font-weight:700;font-stretch:108%;font-size:18px;letter-spacing:-.02em;color:var(--text-strong);margin:6px 0 8px;line-height:1.2}
+.lt p{font-size:13.5px;line-height:1.6;color:var(--text-body);margin:0}
+.lt .lk{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px}
+.lt ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;align-content:start}
+.lt li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:13px;line-height:1.45;color:var(--text-body)}
+.lt li i{font-style:normal;color:var(--mint)}
+.lt li a{font-family:var(--mono);font-size:11.5px;color:var(--text-muted);grid-column:2;overflow-wrap:anywhere}
+.lt li a:hover{color:var(--mint)}
+@media (max-width:860px){.lt{grid-template-columns:1fr}}
 .nots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid var(--keyline)}
 .nots div{padding:18px 20px;border-bottom:1px solid var(--hairline);border-right:1px solid var(--hairline);font-size:14px;line-height:1.55;color:var(--text-body)}
 .nots div b{display:block;color:var(--text-strong);font-weight:600;margin-bottom:4px}
@@ -98,14 +111,20 @@
     <div id="claims"></div>
   </section>
 
+  <section class="vf-sec" aria-labelledby="ltH">
+    <div class="vf-sec__h" id="ltH"><span><b>02</b> / Tested live, with real HYPE</span><span id="ltWhen">Elysium explorer</span></div>
+    <p style="font-size:14px;line-height:1.6;color:var(--text-body);margin:18px 0 16px;max-width:780px" id="ltNote">Real wallets, real HYPE, signed by people on Elysium. Every line links to its transaction.</p>
+    <div class="lts" id="lts"><div style="padding:18px;font-size:14px;color:var(--text-muted)">Loading…</div></div>
+  </section>
+
   <section class="vf-sec" aria-labelledby="srcH">
-    <div class="vf-sec__h" id="srcH"><span><b>02</b> / Source code, verified</span><span id="srcWhen">Elysium explorer</span></div>
+    <div class="vf-sec__h" id="srcH"><span><b>03</b> / Source code, verified</span><span id="srcWhen">Elysium explorer</span></div>
     <p style="font-size:14px;line-height:1.6;color:var(--text-body);margin:18px 0 16px;max-width:780px">ZERAVYN's own contracts on Elysium, with their source code verified on Elysium's block explorer: the code you can read there is the code running at that address. The same source is on <a class="ulink" href="https://github.com/zeravyntrade/zeravyn/tree/main/contracts/src" target="_blank" rel="noopener">GitHub</a>.</p>
     <div class="srcs" id="srcs"><div style="padding:18px;font-size:14px;color:var(--text-muted)">Asking the explorer…</div></div>
   </section>
 
   <section class="vf-sec" aria-labelledby="runH">
-    <div class="vf-sec__h" id="runH"><span><b>03</b> / Run it yourself</span><span>Foundry cast · curl</span></div>
+    <div class="vf-sec__h" id="runH"><span><b>04</b> / Run it yourself</span><span>Foundry cast · curl · npx</span></div>
     <div class="term" style="margin-top:22px">
       <div class="term__bar"><span>terminal</span><button class="btn btn--sm btn--ghost" id="copyCmds" type="button">Copy</button></div>
 <pre id="cmds"><span class="c"># Elysium (99901) · Montra's launch factory</span>
@@ -122,22 +141,27 @@ cast code 0xce59f8B65ad41C9DAE4c07A0571a39824bD92cff --rpc-url https://rpc.hyper
 <span class="c"># the same numbers this page shows, as JSON</span>
 curl -s https://zeravyn.trade/api/verify
 curl -s https://zeravyn.trade/api/launch/terms
-curl -s https://zeravyn.trade/api/launches</pre>
+curl -s https://zeravyn.trade/api/launches
+
+<span class="c"># the same reads from npm (zeravyn, read only, no key)</span>
+npx zeravyn verify                 <span class="c"># ZERAVYN's contracts and their verified source</span>
+npx zeravyn agent vaelyn           <span class="c"># an agent's wallet, rules and its signed decisions</span>
+npx zeravyn read 0x7320E7029220385a6B2d332C71dFF99FC0731FB8   <span class="c"># a Hyperintelligence read</span></pre>
     </div>
   </section>
 
   <section class="vf-sec" aria-labelledby="notH">
-    <div class="vf-sec__h" id="notH"><span><b>04</b> / Not yet</span><span>said plainly</span></div>
+    <div class="vf-sec__h" id="notH"><span><b>05</b> / Not yet</span><span>said plainly</span></div>
     <div class="nots" style="margin-top:22px">
-      <div><b>Bundles and the Engine are not live.</b>No ZERAVYN vault or agent contract is deployed, so nothing can be funded and nothing has been audited. Any address claiming to be a ZERAVYN vault is fake.</div>
+      <div><b>Bundles, the Engine and Agent Vault are not live.</b>No ZERAVYN vault contract is deployed, so nothing can be funded into one and nothing has been audited. Agents today are wallets made in their owner's browser and trade only while that page is open. Any address claiming to be a ZERAVYN vault is fake.</div>
       <div><b>The launch contracts are Montra's.</b>Launches go to Montra's factory and Uniswap v4 on Elysium. ZERAVYN does not control or audit them; see Montra's own documentation and the Uniswap v4 audits.</div>
       <div><b>Elysium is young.</b>It opened to the public on 9 November 2026 and runs a single sequencer, which can pause or delay transactions. The native route back to HyperEVM takes about six days.</div>
-      <div><b>Our code is public, except the bot.</b>The site, the server, Hyperintelligence's scoring rules and our contracts are on <a class="ulink" href="https://github.com/zeravyntrade/zeravyn" target="_blank" rel="noopener">GitHub</a>. The Telegram bot's moderation rules stay private.</div>
+      <div><b>Our code is public, except the bot.</b>The site, the server, Hyperintelligence's scoring rules, our contracts and the npm packages (<a class="ulink" href="https://www.npmjs.com/package/zeravyn" target="_blank" rel="noopener">zeravyn</a>, <a class="ulink" href="https://www.npmjs.com/package/@zeravyn/sdk" target="_blank" rel="noopener">@zeravyn/sdk</a>) are on <a class="ulink" href="https://github.com/zeravyntrade/zeravyn" target="_blank" rel="noopener">GitHub</a>. The Telegram bot's moderation rules stay private.</div>
     </div>
   </section>
 
   <section class="vf-sec" aria-labelledby="tstH">
-    <div class="vf-sec__h" id="tstH"><span><b>05</b> / The last end-to-end run</span><span id="tstWhen">…</span></div>
+    <div class="vf-sec__h" id="tstH"><span><b>06</b> / The last end-to-end run</span><span id="tstWhen">…</span></div>
     <p style="font-size:14px;line-height:1.6;color:var(--text-body);margin:18px 0 20px;max-width:760px">Every route of the site and its API, every launch row simulated against Montra's real factory, the HyperEVM deposit and a creator-fee claim simulated on chain, and every page and flow driven in a real browser on desktop and phone with a stand-in wallet that answers reads from the real chains and captures the transaction instead of sending it. No transaction was signed or sent, nothing was uploaded.</p>
     <div class="tests" id="tests"><div style="padding:18px;font-size:14px;color:var(--text-muted)">Loading the report…</div></div>
   </section>

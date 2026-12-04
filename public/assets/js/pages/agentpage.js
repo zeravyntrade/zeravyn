@@ -33,7 +33,7 @@ function paintHead() {
   $("#apName").innerHTML = `${esc(A.name)}<small>$${esc(A.ticker)}</small>`;
   $("#apPersona").textContent = A.persona || "";
   const br = $("#apBrain");
-  if (br) { br.hidden = false; br.textContent = A.rules?.aiCheck ? `Thinks with ${A.brain || "Claude Haiku 5.5"}` : "Rules only, no AI check"; }
+  if (br) { br.hidden = false; if (A.rules?.aiCheck) br.innerHTML = `<span class="brainmark"><img src="/assets/img/brains/${encodeURIComponent(A.rules.brain || "claude")}.svg" alt="">Thinks with ${esc(A.brain || "Claude Haiku 5.5")}</span>`; else br.textContent = "Rules only, no AI check"; }
   const st = $("#apState");
   st.className = "chip" + (A.running ? " on" : "");
   st.innerHTML = `<i></i>${A.running ? "Trading now" : "Idle"}`;
@@ -105,7 +105,7 @@ async function paintToken() {
   const ca = A.token.ca;
   box.innerHTML = `<h3>The agent's token</h3>
     <div class="px"><b>$${esc(c?.symbol || A.token.symbol || A.ticker)}</b><span style="font-family:var(--mono);font-size:12px;color:var(--text-muted)">${c?.marketCapUsd != null ? fmtUsd(c.marketCapUsd, { compact: true }) + " market cap" : ""}</span></div>
-    <div class="kv"><div><span>Holders</span><b>${c?.holders != null ? fmtNum(c.holders) : "—"}</b></div><div><span>Stage</span><b>${esc(c?.graduation?.stage || "—")}</b></div><div><span>Fee to</span><b>${c?.recipient && c.recipient.toLowerCase() === A.agent.toLowerCase() ? "the agent" : esc(c?.recipientKind || "—")}</b></div></div>
+    <div class="kv"><div><span>Holders</span><b>${c?.holders != null ? fmtNum(c.holders) : "—"}</b></div><div><span>Stage</span><b>${esc(c?.graduation?.stage || "—")}</b></div><div><span>Fee to</span><b>${c?.recipient && c.recipient.toLowerCase() === A.agent.toLowerCase() ? "the agent" : (c?.splitter?.recipients || []).some((x) => String(x).toLowerCase() === A.agent.toLowerCase()) ? "agent + burn" : esc(c?.recipientKind || "—")}</b></div></div>
     <code style="font-family:var(--mono);font-size:11px;color:var(--text-muted);word-break:break-all">${esc(ca)}</code>
     <div class="row"><a class="btn btn--mint" href="${appPath("/t/" + ca)}">Trade $${esc(c?.symbol || A.ticker)}</a><button class="btn btn--ghost" type="button" id="apCopyCa">Copy contract</button></div>`;
   $("#apCopyCa").onclick = () => copy(ca, "Contract copied");

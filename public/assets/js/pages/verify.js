@@ -8,7 +8,24 @@ const pill = (ok, yes, no) => `<span class="pill ${ok ? "ok" : "no"}"><i></i>${o
 const code = (a) => `<code>${esc(a)}</code>`;
 const fmtWindow = (s) => (s >= 60 ? `${s / 60} min` : `${s} s`);
 
-let tests = null;
+let tests = null, live = null, agents = null;
+const EXPLORER = "https://elysium.kinetiq.xyz/explorer";
+async function loadLive() {
+  try { live = await (await fetch("/assets/verify/live.json", { cache: "no-store" })).json(); } catch { live = null; }
+  paintLive();
+}
+function paintLive() {
+  if (!live?.runs?.length) { $("#lts").innerHTML = `<div style="padding:18px;font-size:14px;color:var(--text-muted)">The list could not be loaded.</div>`; return; }
+  $("#ltNote").textContent = live.note || "";
+  $("#ltWhen").textContent = `updated ${live.updated}`;
+  $("#lts").innerHTML = live.runs.map((r) => `<div class="lt"><div><small>${esc(r.date)}</small><h3>${esc(r.title)}</h3><p>${esc(r.text)}</p>${r.links?.length ? `<div class="lk">${r.links.map(([t, u]) => `<a class="ulink" href="${esc(u)}"${/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ""}>${esc(t)}</a>`).join("")}</div>` : ""}</div>
+    <ol>${(r.txs || []).map(([t, h]) => `<li><i>✓</i><span>${esc(t)}</span><a href="${EXPLORER}/tx/${esc(h)}" target="_blank" rel="noopener">${esc(h.slice(0, 18))}…${esc(h.slice(-6))}</a></li>`).join("")}</ol></div>`).join("");
+}
+async function loadAgents() {
+  try { agents = await api("/api/agents"); } catch { agents = null; }
+  if (lastV) paint(lastV);
+}
+let lastV = null;
 async function loadTests() {
   try { tests = await (await fetch("/assets/verify/tests.json", { cache: "no-store" })).json(); } catch { tests = null; }
   paintTests();
@@ -46,6 +63,11 @@ function claims(v) {
       t ? `${pill(t.codeBytes > 0, "live on Elysium", "no code")}<br>${code(t.ca)}<br>${esc(t.name || "")} ($${esc(t.symbol || "ZERAV")}) · ${t.holders != null ? fmtNum(t.holders) + " holders" : ""}${t.feeTierPct != null ? ` · ${t.feeTierPct}% fee tier` : ""}${t.feeRecipient ? ` · creator fees to ${esc(t.feeRecipient)}` : ""}`
         : `${pill(false, "", "not launched yet")}<br>$ZERAV has not launched. The contract is announced in the <a class="ulink" href="https://t.me/zeravyntrade" target="_blank" rel="noopener">Telegram group</a> and on <a class="ulink" href="https://x.com/zeravyntrade" target="_blank" rel="noopener">X</a> first. Any address posted before that is fake.`,
       t ? `The site, the footer and @zeravAgent_bot all read it from one file. <a href="${t.montraUrl}" target="_blank" rel="noopener">Open it on Montra</a>.` : "Once launched it appears here, in the site header and footer and in the bot's /ca at the same moment, from one file."],
+    ["Agents trade from their own wallets, and sign what they decide.",
+      (() => { const list = Array.isArray(agents) ? agents : agents?.agents; if (!list) return `${pill(false, "", "not loaded")}<br>The agent list could not be read.`;
+        const on = list.filter((a) => a.running).length, withTok = list.filter((a) => a.token).length;
+        return `${pill(list.length > 0, `${list.length} published · ${on} running now`, "none yet")}<br>${list.slice(0, 6).map((a) => `<a class="ulink" href="/a/${esc(a.slug)}">${esc(a.name)}</a> ${code(short(a.agent))}${a.token ? ` · $${esc(a.token.symbol || a.ticker)}` : ""} · ${esc(a.brain || "")}`).join("<br>")}<br>${withTok} with a token whose creator fee goes to the agent.`; })(),
+      `Each agent page lists every buy, sell and skip with its reason; the server stores a log line only after checking the agent wallet's signature on it. ${code("npx zeravyn agent vaelyn")} prints the same log.`],
     ["It is tested end to end.",
       tests ? `${pill(tests.failed === 0, `${tests.passed}/${tests.total} passed`, `${tests.failed} failing`)}<br>The last run on <b>${new Date(tests.at).toUTCString().replace(" GMT", " UTC")}</b> checked the API (${tests.groups.api.passed}/${tests.groups.api.total}), on-chain simulations (${tests.groups.chain.passed}/${tests.groups.chain.total}) and the pages and flows in a browser (${tests.groups.browser.passed}/${tests.groups.browser.total}).`
         : `${pill(false, "", "report not loaded")}<br>The test report could not be read.`,
@@ -54,6 +76,7 @@ function claims(v) {
 }
 
 function paint(v) {
+  lastV = v;
   $("#live").innerHTML = `<span><i></i>Live · read ${ago(v.at)}</span>${v.elysium ? `<span>Elysium block ${fmtNum(v.elysium.block)}</span>` : ""}${v.sources.hypeUsd ? `<span>HYPE ${fmtUsd(v.sources.hypeUsd)}</span>` : ""}`;
   $("#tBlock").textContent = v.elysium ? fmtNum(v.elysium.block) : "unreadable";
   $("#tBlockS").innerHTML = v.elysium ? `chain 99901 · block made ${ago(v.elysium.blockTime)}` : "the Elysium RPC did not answer";
@@ -78,6 +101,7 @@ async function load() {
   catch (e) { $("#live").innerHTML = `<span>Could not read the chains right now (${esc(e.message)}). Retrying…</span>`; }
 }
 $("#copyCmds").onclick = () => copy($("#cmds").innerText, "Commands copied");
+loadLive(); loadAgents();
 await loadTests();
 await load();
 setInterval(() => { if (!document.hidden) load(); }, 20000);
