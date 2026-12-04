@@ -235,12 +235,14 @@ const sIco = {
   fold: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>',
   burger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h12"/></svg>',
 };
+const recentPicAsked = new Set();
 const RAIL = [
   ["01", "Deck", [["/app", "deck", "Dashboard"]]],
-  ["02", "Trade", [["/app/discover", "markets", "Markets"], ["/app/agent#feed", "intel", "Hyperintelligence"], ["/app/agent#agent", "agent", "Agent Trade"], ["/app/agents", "agents", "Agents"]]],
-  ["03", "Launch", [["/app/launch", "launch", "Launch a token"], ["/app/bundles", "bundles", "Bundles"]]],
-  ["04", "Wallet", [["/app/portfolio", "portfolio", "Portfolio"], ["/app/fund", "fund", "Fund"], ["/app/fees", "fees", "$ZERAV fees"]]],
-  ["05", "Trust", [["/app/verify", "verify", "Verify"], ["/app/roadmap", "roadmap", "Roadmap"], ["/docs", "docs", "Docs"]]],
+  ["02", "Trade", [["/app/discover", "markets", "Markets"], ["/app/agent#feed", "intel", "Hyperintelligence"]]],
+  ["03", "Agents", [["/app/agent#agent", "agent", "Agent Trade"], ["/app/agents", "agents", "All agents"]]],
+  ["04", "Launch", [["/app/launch", "launch", "Launch a token"], ["/app/bundles", "bundles", "Bundles", "Soon"]]],
+  ["05", "Wallet", [["/app/fund", "fund", "Fund"], ["/app/portfolio", "portfolio", "Portfolio"]]],
+  ["06", "Trust", [["/app/verify", "verify", "Verify"], ["/app/fees", "fees", "$ZERAV fees"], ["/app/roadmap", "roadmap", "Roadmap"], ["/docs", "docs", "Docs"]]],
 ];
 const TABS = [["/app", "deck", "Deck"], ["/app/discover", "markets", "Markets"], ["/app/launch", "launch", "Launch"], ["/app/agent#agent", "agent", "Agent"], ["/app/portfolio", "portfolio", "Wallet"]];
 function routeName() {
@@ -261,11 +263,11 @@ function railOn(href) {
   return here === p;
 }
 function appChrome() {
-  const item = ([href, k, label, tag]) => `<a class="zrail__a" href="${href}" data-k="${k}"><i class="aico">${appIco[k]}</i><b>${label}</b>${tag ? `<em>${tag}</em>` : ""}</a>`;
+  const item = ([href, k, label, tag]) => `<a class="zrail__a" href="${href}" data-k="${k}"><i class="aico">${appIco[k]}</i><b>${label}</b>${tag ? `<em${tag === "Soon" ? ' class="soon"' : ""}>${tag}</em>` : ""}</a>`;
   const rail = `<aside class="zrail" id="zrail" aria-label="App">
-    <a class="zrail__brand" href="/app" aria-label="ZERAVYN app"><span class="zrail__mark"><img src="${GLYPH}" alt="" width="46" height="32"></span><span class="zrail__word">ZERAVYN<small>App · Elysium</small></span></a>
+    <a class="zrail__brand" href="/" aria-label="ZERAVYN home"><span class="zrail__mark"><img src="${GLYPH}" alt="" width="46" height="32"></span><span class="zrail__word">ZERAVYN<small>App · Elysium</small></span></a>
     <nav class="zrail__nav">${RAIL.map(([n, h, items]) => `<div class="zrail__grp"><span class="zrail__h"><i>${n}</i>${h}</span>${items.map(item).join("")}</div>`).join("")}
-      <div class="zrail__grp" id="railRecent" hidden><span class="zrail__h"><i>06</i>Recent</span><div id="railRecentList"></div></div>
+      <div class="zrail__grp" id="railRecent" hidden><span class="zrail__h"><i>${String(RAIL.length + 1).padStart(2, "0")}</i>Recent</span><div id="railRecentList"></div></div>
     </nav>
     <div class="zrail__foot">
       <div class="zrail__net" title="Elysium, chain 99901"><i class="zrail__pulse"></i><span>Elysium</span><b id="railBlock">…</b></div>
@@ -276,7 +278,7 @@ function appChrome() {
   </aside>`;
   const top = `<header class="top" id="bar">
     <button class="top__burger" id="menuBtn" type="button" aria-label="Menu">${sIco.burger}</button>
-    <a class="top__brand" href="/app" aria-label="ZERAVYN app"><img src="${GLYPH}" alt="" width="46" height="32"></a>
+    <a class="top__brand" href="/" aria-label="ZERAVYN home"><img src="${GLYPH}" alt="" width="46" height="32"></a>
     <div class="top__crumb"><small>ZERAVYN App</small><b id="topCrumb">${routeName()}</b></div>
     <div class="top__search" id="topSearch">${sIco.search}<input id="appSearch" type="search" autocomplete="off" spellcheck="false" placeholder="Search a token: name, ticker or contract" aria-label="Search a token"><kbd>/</kbd><div class="top__res" id="appRes" role="listbox" hidden></div></div>
     <button class="bar__ca" id="barCa" type="button" hidden title="Copy the $ZERAV contract"><span class="k">$ZERAV</span><code></code>${ico.copy.replace("<svg", '<svg width="13" height="13"')}</button>
@@ -294,6 +296,17 @@ function paintRail() {
   let recent = [];
   try { recent = JSON.parse(localStorage.getItem("zeravyn.recent") || "[]").slice(0, 4); } catch {}
   const box = $("#railRecent");
+  // a token visited before Montra had indexed its picture: look it up once and keep it
+  for (const t of recent.filter((x) => !x.imageUrl && !recentPicAsked.has(x.address.toLowerCase()))) {
+    recentPicAsked.add(t.address.toLowerCase());
+    api(`/api/tokens?search=${t.address}&limit=1`).then((j) => {
+      const hit = (j?.tokens || []).find((x) => String(x.address || "").toLowerCase() === t.address.toLowerCase());
+      if (!hit?.imageUrl) return;
+      const all = JSON.parse(localStorage.getItem("zeravyn.recent") || "[]");
+      const row = all.find((x) => x.address.toLowerCase() === t.address.toLowerCase());
+      if (row) { row.imageUrl = hit.imageUrl; localStorage.setItem("zeravyn.recent", JSON.stringify(all)); paintRail(); }
+    }).catch(() => {});
+  }
   if (box) {
     box.hidden = !recent.length;
     $("#railRecentList").innerHTML = recent.map((t) => `<a class="zrail__a zrail__tok" href="/app/t/${esc(t.address)}"${location.pathname.toLowerCase().startsWith("/app/t/" + t.address.toLowerCase()) ? " aria-current" : ""}>${t.imageUrl ? `<img src="${esc(t.imageUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="ph">${esc((t.symbol || "?").slice(0, 2))}</span>`}<b>$${esc(t.symbol || short(t.address))}</b></a>`).join("");

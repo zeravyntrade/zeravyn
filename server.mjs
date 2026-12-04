@@ -851,6 +851,7 @@ async function route(req, res) {
   if (TO_APP.has(path) || TOKEN_PATH.test(path) || AGENT_PATH.test(path) || path === "/agents") { res.writeHead(302, { location: "/app" + path + url.search, "cache-control": "no-cache" }); return res.end(); }
   if (PAGES[path] && (await serveFile(res, join(PUB, PAGES[path])))) return;
   // the app: the dashboard plus the trading, launch and wallet pages inside the app shell
+  if (path === "/app/docs" || path.startsWith("/app/docs/")) { res.writeHead(302, { location: path.slice(4) + url.search, "cache-control": "no-cache" }); return res.end(); }
   if (path === "/app" || path.startsWith("/app/")) {
     const sub = path.slice(4) || "/";
     const file = sub === "/" ? "app.html" : APP_PAGES.has(sub) ? PAGES[sub] : TOKEN_PATH.test(sub) ? "token.html" : AGENT_PATH.test(sub) ? "agentpage.html" : sub === "/agents" ? "agents.html" : null;

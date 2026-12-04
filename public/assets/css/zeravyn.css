@@ -729,6 +729,8 @@ body.is-app{--rail:252px;--top:64px;--pad:clamp(16px,2.2vw,34px);background:radi
 .zrail__a b{font-weight:500;font-size:14px;letter-spacing:-.005em;overflow:hidden;text-overflow:ellipsis}
 .zrail__a em{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-style:normal;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mint);border:1px solid #1f5a4e;padding:3px 6px}
 .zrail__a em:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--mint);animation:zBlink 1.6s infinite}
+.zrail__a em.soon{color:var(--text-faint);border-color:var(--keyline)}
+.zrail__a em.soon:before{display:none}
 @keyframes zBlink{50%{opacity:.25}}
 .zrail__a:hover{color:var(--text-strong);background:#06201b8c}
 .zrail__a[aria-current]{color:var(--text-strong);background:linear-gradient(90deg,#0c3d35d9,#06201b4d 72%,transparent);border-color:#1d4f47}
