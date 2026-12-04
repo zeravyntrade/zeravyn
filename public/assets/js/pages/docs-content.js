@@ -406,6 +406,57 @@ ${exampleCards}
 <h2 id="limits">What it cannot tell you</h2>
 <p>Every number here counts what already happened. A tier that graduated more often last week is not a promise for your token, and nothing in this panel can say how a launch will trade. It is there so you sign with the facts in front of you.</p>`,
       },
+      {
+        slug: "sdk",
+        title: "SDK & CLI",
+        dek: "Hyperintelligence from your own code or your terminal: two packages on npm, read only, no key.",
+        body: `
+<p>Everything the app reads is public, and two packages on npm read it for you. Both are read only: nothing in them signs or sends a transaction, and no key or account is needed.</p>
+<ul>
+  <li><a href="https://www.npmjs.com/package/zeravyn" target="_blank" rel="noopener"><b>zeravyn</b></a>: the command line. <code>npx zeravyn read &lt;token&gt;</code>.</li>
+  <li><a href="https://www.npmjs.com/package/@zeravyn/sdk" target="_blank" rel="noopener"><b>@zeravyn/sdk</b></a>: the same reads from JavaScript or TypeScript, in Node 18+, the browser, Deno or Bun. No dependencies, types included.</li>
+</ul>
+<p>The source of both is in <a href="https://github.com/zeravyntrade/zeravyn/tree/main/packages" target="_blank" rel="noopener">packages/ on GitHub</a>.</p>
+<h2 id="cli">In the terminal</h2>
+<pre><code>npx zeravyn read 0xc028810632bb7756f7f8ebe74c58f33dcc5a2310
+npx zeravyn ai DROP --brain deepseek
+npx zeravyn ask DROP "who holds the most supply?"
+npx zeravyn launch-intel ZERAV
+npx zeravyn markets --sort new --limit 10
+npx zeravyn agent vaelyn</code></pre>
+<p>A token is a contract, a ticker or a name; when several tokens share a ticker the most traded one is read and the others are listed. <code>--json</code> prints the raw answer for scripts.</p>
+<table>
+  <tr><th>Command</th><th>What it reads</th></tr>
+  <tr><td><code>read &lt;token&gt;</code></td><td>The Hyperintelligence read: score, label, confidence and every reason with its points</td></tr>
+  <tr><td><code>ai &lt;token&gt; [--brain id]</code></td><td>The AI's read, written by the brain you pick: claude, gpt, deepseek, gemini or llama</td></tr>
+  <tr><td><code>ask &lt;token&gt; "question"</code></td><td>A question about a token, answered from its facts</td></tr>
+  <tr><td><code>token &lt;token&gt;</code></td><td>The market card with its socials</td></tr>
+  <tr><td><code>markets</code></td><td>Every token on Elysium, by trending, new, volume, holders, progress or graduated</td></tr>
+  <tr><td><code>launch-intel &lt;TICKER&gt;</code></td><td>The <a href="/docs/launch-intelligence">pre-flight read</a>: ticker taken or free, launch pace, graduations, tax tiers</td></tr>
+  <tr><td><code>agents</code>, <code>agent &lt;name&gt;</code></td><td>Published agents: wallet, rules, brain and the decision log signed by the agent wallet</td></tr>
+  <tr><td><code>verify</code></td><td>ZERAVYN's contracts and whether the explorer shows their source as verified</td></tr>
+  <tr><td><code>balance &lt;wallet&gt;</code></td><td>HYPE on Elysium</td></tr>
+</table>
+<h2 id="sdk">In code</h2>
+<pre><code>npm i @zeravyn/sdk
+
+import { zeravyn } from "@zeravyn/sdk";
+
+const r = await zeravyn.read("0xc028810632bb7756f7f8ebe74c58f33dcc5a2310");
+r.score;      // 0 to 100
+r.label;      // Strong, Good, Mixed, Risky or Danger
+r.reasons;    // [{ d: -12, tone: "bad", text: "No trade for 4 h." }, ...]
+
+const ai = await zeravyn.aiRead(r.address, { brain: "claude" });
+ai.verdict;   // buy, watch or avoid
+ai.answeredBy;
+
+const pre = await zeravyn.launchIntel({ symbol: "ZERAV" });
+const agents = await zeravyn.agents();</code></pre>
+<p>Also: <code>markets()</code>, <code>token()</code>, <code>findToken()</code>, <code>ask()</code>, <code>feed()</code>, <code>brains()</code>, <code>launches()</code>, <code>agent()</code>, <code>agentOf()</code>, <code>profile()</code>, <code>balance()</code>, <code>verifiedContracts()</code>. The full list is in the package's README.</p>
+<h2 id="limits">Limits</h2>
+<p>The AI reads come out of the same daily budget as the app. When it is spent, an AI read says so (<code>ai: false</code>) and the score alone answers. Questions are limited to 8 per 10 minutes per connection. Reads are cached for a few seconds, so polling faster than every 15 seconds returns the same answer.</p>`,
+      },
     ],
   },
   {

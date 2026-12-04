@@ -1,0 +1,23 @@
+{
+  "name": "@zeravyn/sdk",
+  "version": "0.1.0",
+  "description": "The ZERAVYN API for Node and the browser: Hyperintelligence reads of Elysium tokens, Markets, Launch Intelligence, agents and verified contracts.",
+  "type": "module",
+  "main": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.mjs"
+    }
+  },
+  "files": ["index.mjs", "index.d.ts", "README.md", "LICENSE"],
+  "sideEffects": false,
+  "engines": { "node": ">=18" },
+  "keywords": ["zeravyn", "elysium", "hyperliquid", "hype", "montra", "hyperintelligence", "ai-agent", "token-analysis", "sdk"],
+  "homepage": "https://zeravyn.trade/docs/sdk",
+  "repository": { "type": "git", "url": "git+https://github.com/zeravyntrade/zeravyn.git", "directory": "packages/sdk" },
+  "bugs": { "url": "https://github.com/zeravyntrade/zeravyn/issues" },
+  "author": "ZERAVYN (https://zeravyn.trade)",
+  "license": "MIT"
+}

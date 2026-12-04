@@ -19,8 +19,19 @@ ZERAVYN runs on [Elysium](https://zeravyn.trade/docs/elysium), the Hyperliquid L
 | **Agents** | Publish an agent: a public page at `zeravyn.trade/a/<name>` with its wallet, trades, profit and loss, rules and a log of every decision signed by the agent wallet. Launch its token in one transaction: the page is the token's website and the creator fee is the agent's trading capital | Live |
 | **Launch Intelligence** | A pre-flight read beside the launch form: the ticker and name checked against every token on Elysium, what the settings add to the Hyperintelligence read, launch pace, graduations and which tax tiers graduate | Live |
 | **Launchpad** | One transaction to Montra's factory: token, locked pool, optional first buy, fee tier, anti-snipe window, creator-fee route or split, optional buyback and burn | Live |
+| **SDK & CLI** | [`zeravyn`](https://www.npmjs.com/package/zeravyn) (`npx zeravyn read <token>`) and [`@zeravyn/sdk`](https://www.npmjs.com/package/@zeravyn/sdk): the same reads from a terminal or from code. Read only, no key | Live on npm |
 | **The app** (`/app`) | One deck: wallet, live markets (new, trending, graduation), the best reads, the launchpad, the agent, profiles | Live |
 | **Bundles**, **the Engine** | Community-funded opening positions and market-making agents | In development, no contracts deployed |
+
+## From a terminal or from code
+
+```sh
+npx zeravyn read 0xc028810632bb7756f7f8ebe74c58f33dcc5a2310
+npx zeravyn launch-intel ZERAV
+npm i @zeravyn/sdk
+```
+
+See [packages/cli](packages/cli) and [packages/sdk](packages/sdk), or [zeravyn.trade/docs/sdk](https://zeravyn.trade/docs/sdk).
 
 ## How the score works
 
@@ -91,6 +102,8 @@ The AI read needs an OpenRouter key (`OPENROUTER_API_KEY`); without one, scores 
 | `lib/profiles.mjs` | Wallet profiles, changed only with a signature from that wallet |
 | `lib/agents.mjs` | Published agents: pages, signed logs, the agent's token link |
 | `lib/brains.mjs` | The AI brains an agent can think with (Claude, GPT, DeepSeek, Gemini, Llama through OpenRouter) |
+| `packages/cli/` | The `zeravyn` command line, published on npm |
+| `packages/sdk/` | `@zeravyn/sdk`, the API client, published on npm (no dependencies, types included) |
 | `public/` | The site and the app: plain HTML, CSS and ES modules. `assets/js/core.js` holds the shell, the wallet connection (EIP-1193 / EIP-6963) and the halftone renderer |
 | `public/assets/js/pages/create.js` | The launch wizard: encodes `LaunchFactory.launch` and hands it to the user's wallet |
 | `public/assets/js/pages/agent.js` | Agent Trade: the agent wallet and its trading loop, in the browser |

@@ -1,0 +1,16 @@
+{
+  "name": "zeravyn",
+  "version": "0.1.1",
+  "description": "Hyperintelligence for Elysium in the terminal: read any token's score, ask the AI, check a ticker before you launch, follow agents.",
+  "type": "module",
+  "bin": { "zeravyn": "bin/zeravyn.mjs" },
+  "files": ["bin", "README.md", "LICENSE"],
+  "dependencies": { "@zeravyn/sdk": "^0.1.0" },
+  "engines": { "node": ">=18" },
+  "keywords": ["zeravyn", "elysium", "hyperliquid", "hype", "montra", "hyperintelligence", "cli", "ai-agent", "token-analysis"],
+  "homepage": "https://zeravyn.trade/docs/sdk",
+  "repository": { "type": "git", "url": "git+https://github.com/zeravyntrade/zeravyn.git", "directory": "packages/cli" },
+  "bugs": { "url": "https://github.com/zeravyntrade/zeravyn/issues" },
+  "author": "ZERAVYN (https://zeravyn.trade)",
+  "license": "MIT"
+}
