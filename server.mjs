@@ -737,6 +737,14 @@ async function handleApi(req, res, url) {
       const j = JSON.parse((await body(req, 4 * 1024)).toString("utf8") || "{}");
       try { return ok(res, await agents.setToken(m[1], String(j.ca || ""))); } catch (e) { if (e.user) return bad(res, e.message, e.status || 400); throw e; }
     }
+    if ((m = p.match(/^\/api\/profile\/(0x[0-9a-fA-F]{40})\/xcode$/)) && req.method === "GET") {
+      try { return ok(res, await profiles.xCode(m[1])); } catch (e) { if (e.user) return bad(res, e.message, 400); throw e; }
+    }
+    if ((p === "/api/profile/x" || p === "/api/profile/x/unlink") && req.method === "POST") {
+      if (limited(req, "xlink", 12, 10 * 60_000)) return bad(res, "Too many tries from this connection. Wait a few minutes.", 429);
+      const j = JSON.parse((await body(req, 8 * 1024)).toString("utf8") || "{}");
+      try { return ok(res, p === "/api/profile/x" ? await profiles.linkX(j, readTweet) : await profiles.unlinkX(j)); } catch (e) { if (e.user) return bad(res, e.message, 400); throw e; }
+    }
     if (p === "/api/profile" && req.method === "POST") {
       if (limited(req, "prof", 8, 10 * 60_000)) return bad(res, "Too many profile saves from this connection. Try again in a few minutes.", 429);
       const j = JSON.parse((await body(req, 600 * 1024)).toString("utf8") || "{}");
@@ -865,6 +873,24 @@ async function route(req, res) {
   if (!(await serveFile(res, join(PUB, "404.html"), 404))) send(res, 404, "Not found", "text/plain");
 }
 const profiles = makeProfiles(DATA, join(ROOT, "config", "team.json"));
+// a public post read back without an X API key: X's own embed data (the syndication route its embeds use), then oEmbed
+async function readTweet(id) {
+  const token = ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, "");
+  try {
+    const r = await fetch(`https://cdn.syndication.twimg.com/tweet-result?id=${id}&token=${token}&lang=en`, { headers: { "user-agent": "Mozilla/5.0 ZERAVYN" }, signal: AbortSignal.timeout(10000) });
+    if (r.ok) { const j = await r.json(); if (j?.user?.screen_name) return { handle: j.user.screen_name, id: j.user.id_str || null, text: j.text || "" }; }
+  } catch {}
+  try {
+    const r = await fetch(`https://publish.twitter.com/oembed?url=${encodeURIComponent(`https://twitter.com/i/status/${id}`)}&omit_script=1`, { redirect: "follow", signal: AbortSignal.timeout(10000) });
+    if (r.ok) {
+      const j = await r.json();
+      const handle = String(j.author_url || "").split("/").filter(Boolean).pop();
+      const text = String(j.html || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+      if (handle) return { handle, id: null, text };
+    }
+  } catch {}
+  return null;
+}
 const launchIntel = makeLaunchIntel({ montra, cached, stats: montraStats });
 // published agents: a page per agent at /a/<slug> (lib/agents.mjs)
 const agents = makeAgents(DATA, { teamFile: join(ROOT, "config", "team.json"), montra });

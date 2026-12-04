@@ -1,7 +1,7 @@
 /* ZERAVYN app · Dashboard (/app)
    One deck over live data only: Hyperliquid (HYPE), Montra (stats, tokens, wallets), Elysium (balances, claimable fees),
    Hyperintelligence (/api/intel). The agent card reads what Agent Trade keeps in this browser (public addresses only). */
-import { mountShell, Halftone, mountArt, api, drawChart, wallet, openWalletModal, openProfileModal, getProfile, avatarHtml, offMark, appIco, esc, safeUrl, fmtUsd, fmtNum, fmtPct, fmtCompact, short, identicon, $, $$, ELYSIUM } from "/assets/js/core.js";
+import { mountShell, Halftone, mountArt, api, drawChart, wallet, openWalletModal, openProfileModal, getProfile, xBadge, avatarHtml, offMark, appIco, esc, safeUrl, fmtUsd, fmtNum, fmtPct, fmtCompact, short, identicon, $, $$, ELYSIUM } from "/assets/js/core.js";
 import { scoreRing, flagChips, TONE } from "/assets/js/intel-ui.js";
 
 mountShell();
@@ -241,7 +241,7 @@ async function paintWho() {
   const a = wallet.address; if (!a) return;
   const p = await getProfile(a);
   if (wallet.address !== a) return;
-  $("#wTitle").innerHTML = `<span class="dk-me">${avatarHtml(p, a, 38)}<span>${p?.name ? esc(p.name) + offMark(p, 16) : "Your wallet"}<small>${esc(short(a))}${wallet.chainId === ELYSIUM.chainId ? " · Elysium" : " · wrong network"}${p?.x ? ` · <a href="https://x.com/${esc(p.x)}" target="_blank" rel="noopener">@${esc(p.x)}</a>` : ""}</small></span></span>`;
+  $("#wTitle").innerHTML = `<span class="dk-me">${avatarHtml(p, a, 38)}<span>${p?.name ? esc(p.name) + offMark(p, 16) : "Your wallet"}<small>${esc(short(a))}${wallet.chainId === ELYSIUM.chainId ? " · Elysium" : " · wrong network"}${p?.xVerified ? ` · ${xBadge(p)}` : ""}</small></span></span>`;
   $("#wWho").innerHTML = `<button class="dk-edit" type="button" id="wEdit">${p?.name ? "Edit profile" : "Set up profile"}</button>`;
   $("#wEdit").onclick = () => openProfileModal();
 }

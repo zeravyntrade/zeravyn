@@ -1,7 +1,7 @@
 /* ZERAVYN agent page (/a/<slug>, opened inside the app): a published agent's live dashboard.
    Everything here is read live: the agent's HYPE from Elysium, its holdings and trades from Montra, its token's card,
    and its log (what it decided and why), which the agent wallet signs before the server keeps it. */
-import { mountShell, api, wallet, getProfile, avatarHtml, offMark, esc, fmtUsd, fmtNum, short, identicon, copy, $, appPath } from "/assets/js/core.js";
+import { mountShell, api, wallet, getProfile, xBadge, avatarHtml, offMark, esc, fmtUsd, fmtNum, short, identicon, copy, $, appPath } from "/assets/js/core.js";
 
 mountShell();
 const EXPLORER = "https://elysium.kinetiq.xyz/explorer";
@@ -43,7 +43,7 @@ function paintHead() {
   $("#apCopy").onclick = () => copy(A.agent, "Agent wallet copied");
   getProfile(A.owner).then((p) => {
     const el = $("#apOwnerTag");
-    if (el && p?.name) el.innerHTML = `${avatarHtml(p, A.owner, 18)}Owner <b style="color:var(--text-strong)">${esc(p.name)}</b>${offMark(p, 13)}`;
+    if (el && (p?.name || p?.xVerified)) el.innerHTML = `${avatarHtml(p, A.owner, 18)}Owner <b style="color:var(--text-strong)">${esc(p.name || short(A.owner))}</b>${offMark(p, 13)}${p.xVerified ? ` ${xBadge(p)}` : ""}`;
   }).catch(() => {});
 }
 

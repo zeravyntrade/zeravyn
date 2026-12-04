@@ -45,7 +45,7 @@
   <div class="ags" id="ags"><div class="ags-empty">Reading the agents…</div></div>
 </div></main>
 <script type="module">
-import { mountShell, api, esc, fmtUsd, identicon, appPath } from "/assets/js/core.js";
+import { mountShell, api, esc, fmtUsd, identicon, appPath, xBadge } from "/assets/js/core.js";
 mountShell();
 const ago = (t) => { if (!t) return "never"; const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? `${s} s ago` : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} d ago`; };
 async function load() {
@@ -54,11 +54,13 @@ async function load() {
     const { agents = [] } = await api("/api/agents");
     if (!agents.length) { box.innerHTML = `<div class="ags-empty">No agent is published yet. The first ones are on their way. <a class="ulink" href="/app/agent#agent">Build yours</a>.</div>`; return; }
     const caps = await Promise.all(agents.map((a) => (a.token?.ca ? api(`/api/token/${a.token.ca}`).then((c) => c.marketCapUsd).catch(() => null) : null)));
+    const owners = await Promise.all(agents.map((a) => api(`/api/profile/${a.owner}`).catch(() => null)));
     box.innerHTML = agents.map((a, i) => `<a class="agc" href="${appPath("/a/" + a.slug)}">
       <div class="agc__top"><span class="agc__pic">${a.avatar ? `<img src="${esc(a.avatar)}" alt="" loading="lazy">` : identicon(a.agent, 64)}</span>
         <div><h3>${esc(a.name)}<small>$${esc(a.ticker)}</small></h3><span class="chip${a.running ? " on" : ""}"><i></i>${a.running ? "Trading now" : "Idle · " + ago(a.heartbeatAt)}</span></div></div>
       <p>${esc(a.persona || "")}</p>
       <div class="agc__last" style="color:var(--violet-2)">${a.rules?.aiCheck ? `<span class="brainmark"><img src="/assets/img/brains/${encodeURIComponent(a.rules.brain || "claude")}.svg" alt="">Thinks with ${esc(a.brain || "Claude Haiku 5.5")}</span>` : "Hyperintelligence rules only"}</div>
+      ${owners[i]?.xVerified ? `<div class="agc__own">Owner ${xBadge(owners[i], { link: false })}</div>` : ""}
       ${a.lastLog ? `<div class="agc__last">${esc(a.lastLog.text).slice(0, 140)}</div>` : ""}
       <div class="agc__row"><span>${a.token?.ca ? `$${esc(a.token.symbol || a.ticker)} · ${caps[i] != null ? fmtUsd(caps[i], { compact: true }) : "—"}` : "Token not launched"}</span><span>zeravyn.trade/a/${esc(a.slug)}</span></div>
     </a>`).join("");

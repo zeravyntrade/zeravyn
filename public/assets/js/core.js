@@ -437,7 +437,7 @@ function toggleDrop() {
   const a = wallet.address;
   const pr = a ? PROF.get(a.toLowerCase())?.p : null;
   d.innerHTML = a
-    ? `<div class="drop__me">${avatarHtml(pr, a, 40)}<span><b>${esc(pr?.name || "No name yet")}${offMark(pr)}</b><small>${short(a)} · ${wallet.chainId === ELYSIUM.chainId ? "Elysium" : "Wrong network"}</small></span></div>
+    ? `<div class="drop__me">${avatarHtml(pr, a, 40)}<span><b>${esc(pr?.name || "No name yet")}${offMark(pr)}</b><small>${short(a)} · ${wallet.chainId === ELYSIUM.chainId ? "Elysium" : "Wrong network"}</small>${xBadge(pr)}</span></div>
        <button id="dropProf">${pr?.name ? "Edit profile" : "Set up your profile"}</button>
        <div class="row"><span id="dropBal">…</span><small>HYPE on Elysium</small></div><hr>
        <a href="${appPath("/portfolio")}">Portfolio</a><a href="${appPath("/portfolio")}#launches">Your launches</a><a href="${appPath("/fund")}">Fund your wallet</a>
@@ -467,6 +467,14 @@ export async function getProfile(addr, fresh = false) {
 export const offMark = (p, s = 14) => (p?.official && p?.name
   ? `<span class="offm" title="Official ZERAVYN wallet" aria-label="Official"><svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path fill="#97FCE4" d="M12 1.5l3 3.2 4.3-.4.4 4.3 3.2 3-3.2 3.4-.4 4.3-4.3-.4-3 3.1-3.1-3.1-4.3.4-.4-4.3L.9 11.6l3.3-3 .3-4.3 4.4.4z"/><path fill="#012a24" d="M10.4 15.6l-3.5-3.5 1.6-1.6 1.9 1.9 5.1-5.1 1.6 1.6z"/></svg></span>`
   : "");
+/** a verified X account (proved with a signed code posted from that account): a link, or a plain mark inside links */
+const XV_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l3 3.2 4.3-.4.4 4.3 3.2 3-3.2 3.4-.4 4.3-4.3-.4-3 3.1-3.1-3.1-4.3.4-.4-4.3L.9 11.6l3.2-3 .4-4.3 4.3.4z"/><path d="M7.6 12.2l3 3 5.8-6" fill="none" stroke="#001512" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+export function xBadge(p, { link = true } = {}) {
+  const h = p?.xVerified?.handle;
+  if (!h || !/^[A-Za-z0-9_]{1,15}$/.test(h)) return "";
+  const inner = `${XV_ICON}@${esc(h)}`;
+  return link ? `<a class="xvb" href="https://x.com/${esc(h)}" target="_blank" rel="noopener" title="X account verified on ZERAVYN">${inner}</a>` : `<span class="xvb" title="X account verified on ZERAVYN">${inner}</span>`;
+}
 export function avatarHtml(p, addr, size = 28) {
   return p?.avatar ? `<img class="pfp" src="${esc(p.avatar)}" alt="" width="${size}" height="${size}" style="width:${size}px;height:${size}px">` : `<span class="pfp" style="width:${size}px;height:${size}px">${identicon(addr || "x", size)}</span>`;
 }
@@ -514,20 +522,70 @@ export async function openProfileModal({ first = false } = {}) {
       <input type="file" id="pfFile" accept="image/png,image/jpeg,image/webp" hidden>
     </div>
     <label class="prof__f"><span>Name</span><input id="pfName" maxlength="24" autocomplete="nickname" spellcheck="false" placeholder="How people see you" value="${esc(p.name || "")}"><small>2 to 24 letters, numbers, spaces, dots, dashes or underscores.</small></label>
-    <label class="prof__f"><span>X handle <em>optional</em></span><span class="prof__x"><b>@</b><input id="pfX" maxlength="40" spellcheck="false" placeholder="handle" value="${esc((p.x || "").replace(/^@/, ""))}"></span></label>
+    <div class="prof__f"><span>X account <em>optional · verified</em></span><div id="pfXBox"></div></div>
     <label class="prof__f"><span>Bio <em>optional</em></span><input id="pfBio" maxlength="160" placeholder="One line about you" value="${esc(p.bio || "")}"><small><b id="pfBioN">0</b> / 160</small></label>
     <div class="notice notice--err prof__err" id="pfErr" hidden></div>
     <div class="prof__btns"><button class="btn btn--mint" type="button" id="pfSave">Save profile</button><button class="btn btn--ghost" type="button" id="pfSkip">${first ? "Skip for now" : "Cancel"}</button></div></div>`;
   document.body.appendChild(m);
   const close = () => m.remove();
   m.addEventListener("click", (e) => { if (e.target === m || e.target.closest(".modal__x")) close(); });
+  const onKey = (e) => { if (e.key === "Escape" && document.body.contains(m)) { close(); removeEventListener("keydown", onKey); } };
+  addEventListener("keydown", onKey);
   $("#pfSkip", m).onclick = close;
   const paintPic = () => { $("#pfPrev", m).innerHTML = preview ? `<img src="${esc(preview)}" alt="">` : identicon(addr, 84); $("#pfRm", m).hidden = !preview; };
   const bioN = () => { $("#pfBioN", m).textContent = $("#pfBio", m).value.length; };
   const err = (t) => { const e = $("#pfErr", m); e.hidden = !t; e.textContent = t || ""; };
   paintPic(); bioN();
   $("#pfBio", m).oninput = bioN;
-  $("#pfX", m).oninput = (e) => { const v = e.target.value.replace(/^@+/, ""); if (v !== e.target.value) e.target.value = v; };
+  // X: post a code from the account, paste the post, sign. The badge shows only once the server has read the post back.
+  const sign = (msg) => (wallet.provider || window.ethereum).request({ method: "personal_sign", params: ["0x" + toHex(enc.encode(msg)), wallet.address] });
+  const refused = (e) => e?.code === 4001 || /reject|denied/i.test(e?.message || "");
+  const keep = (saved) => { Object.assign(p, saved); PROF.set(addr, { p: saved, at: Date.now() }); paintWallet(); dispatchEvent(new CustomEvent("zeravyn:profile", { detail: saved })); };
+  const paintX = (step = 0, handle = "", code = null) => {
+    const box = $("#pfXBox", m);
+    if (p.xVerified) {
+      box.innerHTML = `<div class="xl xl--on">${xBadge(p)}<small>Verified ${esc(new Date(p.xVerified.at).toISOString().slice(0, 10))} · <a href="${esc(p.xVerified.tweet)}" target="_blank" rel="noopener">the post</a></small><button type="button" class="prof__lnk" id="pfXOff">Unlink</button></div>`;
+      $("#pfXOff", m).onclick = async (e) => {
+        const b = e.currentTarget; b.disabled = true; b.textContent = "Sign in your wallet…"; err("");
+        try { const issued = new Date().toISOString(); const signature = await sign(`ZERAVYN X unlink\nWallet: ${addr}\nIssued: ${issued}`); keep(await api("/api/profile/x/unlink", { method: "POST", body: JSON.stringify({ address: addr, issued, signature }) })); toast("X account unlinked"); paintX(); }
+        catch (x) { err(refused(x) ? "Signature refused. Nothing changed." : x?.message || "Unlinking failed."); b.disabled = false; b.textContent = "Unlink"; }
+      };
+      return;
+    }
+    if (step === 0) {
+      box.innerHTML = `<div class="xl"><span class="prof__x"><b>@</b><input id="pfXH" maxlength="40" spellcheck="false" placeholder="your X handle" value="${esc((p.x || "").replace(/^@/, ""))}"></span><button type="button" class="btn btn--sm" id="pfXGo">Verify</button></div><small class="xl__note">A verified @handle shows next to your wallet, your agent and your launches, so people know who is behind them.</small>`;
+      $("#pfXH", m).oninput = (e) => { const v = e.target.value.replace(/^@+/, ""); if (v !== e.target.value) e.target.value = v; };
+      $("#pfXGo", m).onclick = async () => {
+        const h = $("#pfXH", m).value.trim().replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i, "").replace(/^@/, "").split(/[/?#]/)[0];
+        if (!/^[A-Za-z0-9_]{1,15}$/.test(h)) return err("An X handle is up to 15 letters, numbers or underscores.");
+        err("");
+        try { paintX(1, h, await api(`/api/profile/${addr}/xcode`)); } catch (x) { err(x?.message || "Could not get a code. Try again."); }
+      };
+      return;
+    }
+    box.innerHTML = `<div class="xl__steps">
+      <div class="xl__s"><b>1</b><div><p>Post this from <strong>@${esc(handle)}</strong>. Keep the code in it.</p><textarea readonly rows="4" id="pfXT">${esc(code.text)}</textarea>
+        <div class="row"><a class="btn btn--sm btn--mint" href="https://x.com/intent/post?text=${encodeURIComponent(code.text)}" target="_blank" rel="noopener">Post on X</a><button type="button" class="btn btn--sm btn--ghost" id="pfXCopy">Copy text</button></div></div></div>
+      <div class="xl__s"><b>2</b><div><p>Paste the link of your post, then sign. Free, no transaction.</p><input id="pfXU" spellcheck="false" placeholder="https://x.com/${esc(handle)}/status/…">
+        <div class="row"><button type="button" class="btn btn--sm btn--mint" id="pfXOk">Check and sign</button><button type="button" class="prof__lnk" id="pfXBack">Change handle</button></div></div></div></div>`;
+    $("#pfXCopy", m).onclick = () => copy(code.text, "Post text copied");
+    $("#pfXBack", m).onclick = () => { err(""); paintX(0); };
+    $("#pfXOk", m).onclick = async (e) => {
+      const b = e.currentTarget, tweet = $("#pfXU", m).value.trim();
+      if (!/^https?:\/\/(www\.|mobile\.)?(x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/status(es)?\/\d+/.test(tweet)) return err(`Paste the link of your post, like https://x.com/${handle}/status/1234567890.`);
+      if (!wallet.address || wallet.address.toLowerCase() !== addr) return err("The connected wallet changed. Close this and open it again.");
+      err(""); b.disabled = true; b.textContent = "Sign in your wallet…";
+      try {
+        const issued = new Date().toISOString();
+        const signature = await sign(`ZERAVYN X link\nWallet: ${addr}\nX: @${handle}\nCode: ${code.code}\nIssued: ${issued}`);
+        b.textContent = "Reading your post…";
+        keep(await api("/api/profile/x", { method: "POST", body: JSON.stringify({ address: addr, handle, tweet, issued, signature }) }));
+        toast(`@${p.xVerified?.handle || handle} verified`);
+        paintX();
+      } catch (x) { err(refused(x) ? "Signature refused. Nothing was saved." : x?.message || "Verifying failed."); b.disabled = false; b.textContent = "Check and sign"; }
+    };
+  };
+  paintX();
   const pick = () => $("#pfFile", m).click();
   $("#pfPic", m).onclick = pick; $("#pfUp", m).onclick = pick;
   $("#pfRm", m).onclick = () => { pic = null; preview = null; paintPic(); };
@@ -541,7 +599,7 @@ export async function openProfileModal({ first = false } = {}) {
   $("#pfSave", m).onclick = async () => {
     const btn = $("#pfSave", m);
     const name = $("#pfName", m).value.trim().replace(/\s+/g, " ");
-    const x = $("#pfX", m).value.trim().replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i, "").replace(/^@/, "").split(/[/?#]/)[0];
+    const x = p.xVerified?.handle || "";
     const bio = $("#pfBio", m).value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
     if (!NAME_OK.test(name)) return err("A name is 2 to 24 letters, numbers, spaces, dots, dashes or underscores.");
     if (x && !/^[A-Za-z0-9_]{1,15}$/.test(x)) return err("An X handle is up to 15 letters, numbers or underscores.");
